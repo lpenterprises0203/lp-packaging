@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LP Packaging | Wholesale E-Commerce Packaging Supplies</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            primary: '#0F4C81',
+                            primaryDark: '#0A365C',
+                            red: '#DC2626',
+                            redDark: '#B91C1C'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-primary selection:text-white">
+
+    <!-- TOP UTILITY & MODE BAR -->
+    <div class="bg-slate-900 text-slate-200 text-xs py-2 px-3 sm:px-6 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-teal-400 font-semibold">
+                    <i data-lucide="truck" class="w-3.5 h-3.5"></i> Factory Direct Wholesale • Same-Day Dispatch
+                </span>
+                <span class="sm:hidden font-semibold text-teal-400">LP Packaging Wholesale</span>
+                <span class="hidden md:inline text-slate-500">|</span>
+                <a href="tel:+919344048139" class="hidden md:inline-flex items-center gap-1 hover:text-white">
+                    <i data-lucide="phone" class="w-3 h-3"></i> +91 93440 48139
+                </a>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openTrackOrderModal()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold flex items-center gap-1 transition">
+                    <i data-lucide="package-check" class="w-3.5 h-3.5 text-teal-400"></i> Track Order
+                </button>
+                <div class="bg-slate-800 p-0.5 rounded-lg flex items-center">
+                    <button id="btn-mode-store" onclick="switchAppMode('store')" class="px-3 py-1 rounded-md text-xs font-bold bg-white text-brand-primary shadow-2xs flex items-center gap-1.5 transition">
+                        <i data-lucide="store" class="w-3.5 h-3.5"></i> Storefront
+                    </button>
+                    <button id="btn-mode-admin" onclick="switchAppMode('admin')" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Owner Admin
+                    </button>
+                </div>
+                <button id="btn-admin-logout" onclick="logoutAdmin()" class="hidden px-2.5 py-1 rounded bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">
+                    Lock
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN STICKY HEADER -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <!-- BRAND LOGO (LP IN RED, PACKAGING IN BLUE) -->
+            <button onclick="filterByCategory('ALL')" class="flex items-center gap-2.5 text-left shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-red to-brand-primary text-white font-black text-lg flex items-center justify-center shadow-xs">
+                    LP
+                </div>
+                <div>
+                    <div class="text-lg sm:text-xl font-black tracking-tight leading-none">
+                        <span class="text-brand-red">LP</span> <span class="text-brand-primary">Packaging</span>
+                    </div>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Puducherry • Pan-India Supply</div>
+                </div>
+            </button>
+
+            <!-- DESKTOP SEARCH -->
+            <div class="hidden md:flex flex-1 max-w-xl relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                <input id="desktop-search-input" type="text" oninput="handleSearch(this.value)" placeholder="Search Courier Bags, 3-Ply Boxes, BOPP Tapes, 6x8, HSN..." class="w-full pl-10 pr-4 py-2.5 bg-slate-100 border border-slate-200 focus:bg-white focus:border-brand-primary rounded-xl text-xs sm:text-sm outline-none transition">
+            </div>
+
+            <!-- CART & WHATSAPP -->
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="https://wa.me/919344048139" target="_blank" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i> Bulk Quote
+                </a>
+                <button onclick="toggleCartDrawer(true)" class="relative px-3.5 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-primaryDark text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-xs transition">
+                    <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Cart</span>
+                    <span id="cart-badge" class="px-1.5 py-0.5 rounded-full bg-brand-red text-white text-[10px] font-extrabold">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- MOBILE SEARCH -->
+        <div class="md:hidden px-3 pb-2.5">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                <input id="mobile-search-input" type="text" oninput="handleSearch(this.value)" placeholder="Search packaging products, sizes..." class="w-full pl-9 pr-3 py-2 bg-slate-100 border border-slate-200 focus:bg-white focus:border-brand-primary rounded-xl text-xs outline-none">
+            </div>
+        </div>
+
+        <!-- HORIZONTAL CATEGORY BAR -->
+        <div class="border-t border-slate-100 bg-white">
+            <div id="horizontal-category-nav" class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- STOREFRONT VIEW (HOME + PRODUCT DETAIL)    -->
+    <!-- ========================================== -->
+    <main id="storefront-view" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+        <!-- HOME SUBVIEW -->
+        <div id="store-home-subview" class="space-y-8">
+            <!-- AUTO-SCROLLING OFFER BANNERS CAROUSEL -->
+            <section class="relative bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+                <div id="hero-banner-track" class="flex transition-transform duration-500 ease-out"></div>
+                <button onclick="moveHeroBanner(-1)" aria-label="Previous Banner" class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-slate-200 shadow-sm items-center justify-center text-slate-700">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <button onclick="moveHeroBanner(1)" aria-label="Next Banner" class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-slate-200 shadow-sm items-center justify-center text-slate-700">
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+                <div id="hero-banner-dots" class="pb-4 flex items-center justify-center gap-2"></div>
+            </section>
+
+            <!-- TRUST HIGHLIGHTS -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-sky-50 text-brand-primary flex items-center justify-center shrink-0"><i data-lucide="factory" class="w-5 h-5"></i></div>
+                    <div><div class="text-xs font-extrabold text-slate-900">Factory Direct</div><div class="text-[11px] text-slate-500">Best wholesale slabs</div></div>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-red-50 text-brand-red flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                    <div><div class="text-xs font-extrabold text-slate-900">100% Virgin Quality</div><div class="text-[11px] text-slate-500">Marketplace approved</div></div>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-sky-50 text-brand-primary flex items-center justify-center shrink-0"><i data-lucide="zap" class="w-5 h-5"></i></div>
+                    <div><div class="text-xs font-extrabold text-slate-900">Same-Day Dispatch</div><div class="text-[11px] text-slate-500">Orders before 4 PM</div></div>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-red-50 text-brand-red flex items-center justify-center shrink-0"><i data-lucide="lock" class="w-5 h-5"></i></div>
+                    <div><div class="text-xs font-extrabold text-slate-900">Safe Payments</div><div class="text-[11px] text-slate-500">UPI, Cards & NetBanking</div></div>
+                </div>
+            </section>
+
+            <!-- PRODUCT CATEGORIES -->
+            <section class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Our Product Categories</h2>
+                        <p class="text-xs text-slate-500">Tap a category to filter wholesale packaging supplies</p>
+                    </div>
+                    <button onclick="filterByCategory('ALL')" class="text-xs font-bold text-brand-primary hover:underline">View All</button>
+                </div>
+                <div id="category-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+            </section>
+
+            <!-- POPULAR PRODUCTS GRID -->
+            <section id="popular-products" class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 id="products-section-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Popular Packaging Products</h2>
+                        <p class="text-xs text-slate-500">Click any product to select Size & Bulk Pack Quantity pricing</p>
+                    </div>
+                </div>
+                <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+            </section>
+        </div>
+
+        <!-- DEDICATED PRODUCT DETAIL PAGE (PDP) SUBVIEW -->
+        <div id="store-pdp-subview" class="hidden space-y-6 pb-20 sm:pb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <button onclick="closeProductDetail()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-brand-primary font-bold text-slate-700 hover:text-brand-primary transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Catalog
+                </button>
+                <div class="text-slate-500 flex items-center gap-1.5">
+                    <span>Home</span> <span>/</span>
+                    <span id="pdp-breadcrumb-cat" class="font-semibold text-brand-primary">Category</span> <span>/</span>
+                    <span id="pdp-breadcrumb-title" class="font-bold text-slate-800 truncate max-w-[180px] sm:max-w-xs">Product</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-8 shadow-xs grid lg:grid-cols-12 gap-6 lg:gap-10">
+                <!-- LEFT: SIZE-WISE 3-PHOTO GALLERY WITH CURSOR ZOOM -->
+                <div class="lg:col-span-5 space-y-3">
+                    <div id="pdp-zoom-container" onmousemove="handlePdpImageZoom(event)" onmouseleave="resetPdpImageZoom()" class="relative aspect-square rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 cursor-zoom-in group">
+                        <img id="pdp-main-image" src="" alt="Product Photo" class="w-full h-full object-cover transition-transform duration-200 ease-out">
+                        <span id="pdp-badge" class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-extrabold bg-brand-red text-white shadow-xs pointer-events-none">Best Seller</span>
+                        <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[10px] font-bold flex items-center gap-1 pointer-events-none">
+                            <i data-lucide="zoom-in" class="w-3 h-3"></i> Hover to Zoom
+                        </span>
+                    </div>
+                    <div id="pdp-thumbnails" class="grid grid-cols-3 gap-2.5"></div>
+                    <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center gap-2.5 text-xs text-slate-700">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-primary shrink-0"></i>
+                        <span id="pdp-highlight-spec" class="font-semibold">Spec</span>
+                    </div>
+                </div>
+
+                <!-- RIGHT: SIZE & QUANTITY SLAB SELECTOR -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="space-y-1.5 border-b border-slate-100 pb-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="pdp-category-tag" class="px-2.5 py-0.5 rounded-md bg-sky-50 text-brand-primary text-xs font-extrabold uppercase">Category</span>
+                            <span id="pdp-sku" class="text-[11px] font-bold text-slate-400">SKU</span>
+                        </div>
+                        <h1 id="pdp-title" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">Product Name</h1>
+                        <p id="pdp-short-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">Description</p>
+                    </div>
+
+                    <!-- LIVE DYNAMIC PRICE BOX -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                        <div class="flex flex-wrap items-baseline gap-2">
+                            <span id="pdp-live-unit-price" class="text-2xl sm:text-3xl font-black text-brand-primary">₹0.00</span>
+                            <span id="pdp-unit-suffix" class="text-xs font-bold text-slate-500">/ piece</span>
+                            <span id="pdp-strike-unit-price" class="hidden text-sm font-bold text-slate-400 line-through">₹0.00</span>
+                            <span id="pdp-savings-badge" class="hidden px-2 py-0.5 rounded bg-brand-red text-white text-[10px] font-extrabold">BULK RATE</span>
+                        </div>
+                        <p id="pdp-unit-price-sub" class="text-xs text-slate-500">Select size and pack quantity below</p>
+                    </div>
+
+                    <!-- STEP 1: CHOOSE SIZE -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-extrabold uppercase tracking-wider text-slate-800">1. Select Size / Variant</label>
+                        </div>
+                        <div id="pdp-size-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                    </div>
+
+                    <!-- STEP 2: CHOOSE QUANTITY PACK SLAB -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-extrabold uppercase tracking-wider text-slate-800">2. Select Bulk Quantity Pack</label>
+                            <span class="text-[11px] font-bold text-brand-red">Higher qty = Lower rate</span>
+                        </div>
+                        <div id="pdp-qty-tiers" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                    </div>
+
+                    <!-- STEP 3: NUMBER OF PACKS MULTIPLIER -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 bg-white">
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-800">Number of Packs</div>
+                            <div id="pdp-total-pieces-text" class="text-[11px] font-bold text-brand-primary mt-0.5">Total: 100 Pcs</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changePdpMultiplier(-1)" class="w-9 h-9 rounded-xl border border-slate-300 hover:bg-slate-100 font-black text-base">-</button>
+                            <span id="pdp-multiplier-val" class="w-10 text-center font-black text-sm">1</span>
+                            <button onclick="changePdpMultiplier(1)" class="w-9 h-9 rounded-xl border border-slate-300 hover:bg-slate-100 font-black text-base">+</button>
+                        </div>
+                    </div>
+
+                    <!-- ORDER TOTAL SUMMARY BOX -->
+                    <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200 space-y-2 text-xs">
+                        <div class="flex justify-between text-slate-600">
+                            <span id="pdp-calc-formula">₹0.00 × 100 Pcs</span>
+                            <span id="pdp-calc-subtotal" class="font-bold text-slate-900">₹0</span>
+                        </div>
+                        <div id="pdp-calc-discount-row" class="hidden flex justify-between text-teal-700 font-bold">
+                            <span>Bulk Pack Savings</span>
+                            <span id="pdp-calc-discount">- ₹0</span>
+                        </div>
+                        <div id="pdp-calc-gst-row" class="hidden flex justify-between text-slate-600">
+                            <span id="pdp-calc-gst-label">GST (18%)</span>
+                            <span id="pdp-calc-gst" class="font-bold text-slate-900">₹0</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-sky-200">
+                            <span class="text-sm font-extrabold text-slate-900">Total Payable</span>
+                            <span id="pdp-calc-grand-total" class="text-xl font-black text-brand-red">₹0</span>
+                        </div>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <button onclick="addCurrentPdpToCart(false)" class="py-3.5 px-4 rounded-xl bg-brand-primary hover:bg-brand-primaryDark text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition">
+                            <i data-lucide="shopping-cart" class="w-4 h-4"></i> Add to Cart
+                        </button>
+                        <button onclick="addCurrentPdpToCart(true)" class="py-3.5 px-4 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition">
+                            <i data-lucide="zap" class="w-4 h-4"></i> Buy Now
+                        </button>
+                        <a id="pdp-whatsapp-btn" href="#" target="_blank" class="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i> Order on WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SPECS & BULK SLAB CHART -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <h3 class="font-extrabold text-sm text-slate-900">Product Specifications</h3>
+                    <p id="pdp-full-description" class="text-xs text-slate-600 leading-relaxed"></p>
+                    <table class="w-full text-xs border border-slate-200 rounded-xl overflow-hidden">
+                        <tbody id="pdp-specs-table" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <h3 class="font-extrabold text-sm text-slate-900">Wholesale Slab Chart — <span id="pdp-chart-size" class="text-brand-primary">Size</span></h3>
+                    <table class="w-full text-xs border border-slate-200 rounded-xl overflow-hidden">
+                        <thead class="bg-slate-100 text-slate-700 font-bold">
+                            <tr>
+                                <th class="p-2.5 text-left">Pack Quantity</th>
+                                <th class="p-2.5 text-left">Unit Rate</th>
+                                <th class="p-2.5 text-left">Pack Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pdp-slab-chart-body" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MOBILE STICKY PDP BAR -->
+    <div id="mobile-pdp-sticky-bar" class="hidden sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg">
+        <div>
+            <div id="mobile-pdp-sticky-total" class="text-base font-black text-brand-red">₹0</div>
+            <div id="mobile-pdp-sticky-sub" class="text-[10px] font-semibold text-slate-500">Direct Total</div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="addCurrentPdpToCart(false)" class="px-3.5 py-2.5 rounded-xl bg-brand-primary text-white text-xs font-extrabold">Add Cart</button>
+            <button onclick="addCurrentPdpToCart(true)" class="px-3.5 py-2.5 rounded-xl bg-brand-red text-white text-xs font-extrabold">Buy Now</button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- OWNER ADMIN PORTAL VIEW                    -->
+    <!-- ========================================== -->
+    <section id="admin-view" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-6 space-y-6">
+        <!-- ADMIN HEADER & QUICK STATS -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded bg-brand-red text-white text-[10px] font-extrabold uppercase">Owner Control Panel</span>
+                    <span id="admin-gst-status-pill" class="px-3 py-1 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-100 text-slate-600">GST: OFF</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">LP Packaging — Store & Catalog Manager</h1>
+                <p class="text-xs text-slate-500">Manage products, size-wise quantity direct prices, individual size photos, offer banners & orders.</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 shrink-0">
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-100 text-center">
+                    <div id="admin-stat-products" class="text-lg font-black text-brand-primary">0</div>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">Products</div>
+                </div>
+                <div class="p-3 rounded-xl bg-red-50 border border-red-100 text-center">
+                    <div id="admin-stat-orders" class="text-lg font-black text-brand-red">0</div>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">Orders</div>
+                </div>
+                <div class="p-3 rounded-xl bg-teal-50 border border-teal-100 text-center">
+                    <div id="admin-stat-revenue" class="text-lg font-black text-teal-700">₹0</div>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">Sales</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN NAVIGATION TABS -->
+        <div class="bg-slate-200/80 p-1 rounded-xl flex items-center gap-1 max-w-xl">
+            <button id="tab-admin-products" onclick="switchAdminTab('products')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-brand-primary shadow-2xs transition">
+                Products & Slab Pricing
+            </button>
+            <button id="tab-admin-orders" onclick="switchAdminTab('orders')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+                Customer Orders
+            </button>
+            <button id="tab-admin-settings" onclick="switchAdminTab('settings')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+                Banners, GST & Backup
+            </button>
+        </div>
+
+        <!-- TAB 1: PRODUCTS & SIZE-WISE DIRECT PRICE SLABS -->
+        <div id="admin-panel-products" class="grid lg:grid-cols-12 gap-6 items-start">
+            <!-- LEFT: ADD / EDIT PRODUCT FORM -->
+            <form id="admin-product-form" onsubmit="handleSaveProduct(event)" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4 shadow-2xs">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 id="admin-form-heading" class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-brand-primary"></i>
+                        <span>Add New Product</span>
+                    </h2>
+                    <button type="button" id="admin-cancel-edit-btn" onclick="resetAdminForm()" class="hidden px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">Cancel Edit</button>
+                </div>
+
+                <input type="hidden" id="edit-prod-id" value="">
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Product Title *</label>
+                        <input id="admin-prod-name" type="text" required placeholder="e.g., Tamper-Proof POD Courier Bags (55 Micron)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+                        <select id="admin-prod-cat" onchange="handleAdminCategoryAutoFill(this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white">
+                            <option value="Courier Bags">Courier Bags</option>
+                            <option value="Corrugated Boxes">Corrugated Boxes</option>
+                            <option value="BOPP Tapes">BOPP Tapes</option>
+                            <option value="Bubble Wrap">Bubble Wrap</option>
+                            <option value="Shipping Labels">Shipping Labels</option>
+                            <option value="Garment Covers">Garment Covers</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Unit Type</label>
+                        <select id="admin-prod-unit" onchange="handleAdminUnitTypeChange(this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white">
+                            <option value="piece">Pieces (Pcs)</option>
+                            <option value="roll">Rolls</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">HSN Code (Editable)</label>
+                        <input id="admin-prod-hsn" type="text" value="3923" placeholder="e.g., 3923 or 4819" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Product GST % (Editable)</label>
+                        <select id="admin-prod-gst" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white">
+                            <option value="0">0% (Exempt)</option>
+                            <option value="5">5% GST</option>
+                            <option value="12">12% GST</option>
+                            <option value="18" selected>18% GST</option>
+                            <option value="28">28% GST</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Highlight Badge</label>
+                        <input id="admin-prod-badge" type="text" placeholder="e.g., Best Seller" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Key Spec Line *</label>
+                        <input id="admin-prod-spec" type="text" required placeholder="e.g., 55 Micron Virgin LDPE" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Description</label>
+                        <textarea id="admin-prod-desc" rows="2" placeholder="Short product details for customers..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs"></textarea>
+                    </div>
+                </div>
+
+                <!-- DEFAULT / COVER PHOTO -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-800">Catalog Card Cover Photo (Main Thumbnail)</span>
+                        <span class="text-[10px] font-semibold text-slate-500">Each size below has its own 3 photos</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-16 h-16 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0">
+                            <img id="admin-live-img-preview-1" src="https://placehold.co/600x600/F0F9FF/0F4C81?text=Cover+Photo" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 space-y-1.5">
+                            <label class="inline-block py-1.5 px-3 bg-sky-50 hover:bg-brand-primary text-brand-primary hover:text-white rounded-lg text-[11px] font-extrabold cursor-pointer transition">
+                                Upload Cover Photo
+                                <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 1)" class="hidden">
+                            </label>
+                            <input id="admin-prod-img-1" type="text" oninput="updateAdminImagePreview(1, this.value)" placeholder="Or paste cover image URL..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIZE-WISE PHOTOS, QUANTITY & DIRECT PRICE SLABS -->
+                <div class="bg-sky-50/50 p-3.5 rounded-2xl border border-sky-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-900">Sizes, Individual Size Photos & Quantity Pricing *</div>
+                            <div class="text-[11px] text-slate-500">Upload measurement & product photos separately for each size</div>
+                        </div>
+                        <button type="button" onclick="addAdminVariantCard()" class="px-3 py-1.5 rounded-xl bg-brand-primary hover:bg-brand-primaryDark text-white text-xs font-extrabold flex items-center gap-1 shadow-2xs transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> + Add Size
+                        </button>
+                    </div>
+                    <div id="admin-variants-container" class="space-y-3"></div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                    <span id="admin-submit-btn-text">Save & Publish to Storefront</span>
+                </button>
+            </form>
+
+            <!-- RIGHT: EXISTING CATALOG LIST -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+                <div class="p-4 border-b border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-sm text-slate-900">Live Storefront Catalog</h3>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-2">
+                        <input id="admin-catalog-search" type="text" oninput="renderAdminProducts()" placeholder="Search product, size, HSN..." class="px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                        <select id="admin-catalog-filter" onchange="renderAdminProducts()" class="px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white font-semibold">
+                            <option value="ALL">All Categories</option>
+                            <option value="Courier Bags">Courier Bags</option>
+                            <option value="Corrugated Boxes">Corrugated Boxes</option>
+                            <option value="BOPP Tapes">BOPP Tapes</option>
+                            <option value="Bubble Wrap">Bubble Wrap</option>
+                            <option value="Shipping Labels">Shipping Labels</option>
+                            <option value="Garment Covers">Garment Covers</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="admin-products-list" class="divide-y divide-slate-200 max-h-[820px] overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <!-- TAB 2: CUSTOMER ORDERS -->
+        <div id="admin-panel-orders" class="hidden bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-extrabold text-base text-slate-900">Customer Orders & Dispatch Tracker</h3>
+            </div>
+            <div id="admin-orders-list" class="divide-y divide-slate-200"></div>
+        </div>
+
+        <!-- TAB 3: OFFER BANNERS, GST TOGGLE & SETTINGS -->
+        <div id="admin-panel-settings" class="hidden grid lg:grid-cols-12 gap-6 items-start">
+            <!-- OFFER BANNERS MANAGER -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-2xs">
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-900">Home Offer Banners (Auto-Scrolls Every 2.5s)</h3>
+                    <p class="text-xs text-slate-500">Upload festive/wholesale offer banners that auto-slide on the Home page.</p>
+                </div>
+                <form onsubmit="handleAddOfferBanner(event)" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="grid sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Offer Tag</label>
+                            <input id="banner-tag-input" type="text" placeholder="e.g., FESTIVE SALE" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Banner Headline *</label>
+                            <input id="banner-title-input" type="text" required placeholder="e.g., 20% Off on 5000+ Courier Bags" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                        </div>
+                        <div class="sm:col-span-2 flex flex-wrap items-center gap-2">
+                            <label class="px-3 py-2 rounded-lg bg-brand-primary text-white text-xs font-bold cursor-pointer shrink-0">
+                                Upload Banner Image
+                                <input type="file" accept="image/*" onchange="handleBannerImageUpload(event)" class="hidden">
+                            </label>
+                            <input id="banner-img-input" type="text" placeholder="Or paste banner image URL..." class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                        </div>
+                    </div>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-red text-white text-xs font-extrabold">+ Add Offer Banner</button>
+                </form>
+                <div id="admin-banners-list" class="grid sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- GST, GATEWAY & DATA BACKUP SETTINGS -->
+            <div class="lg:col-span-5 space-y-4">
+                <form onsubmit="handleSaveStoreSettings(event)" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-2xs">
+                    <h3 class="font-extrabold text-base text-slate-900">GST Billing, Razorpay & Security</h3>
+                    <label class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-3 cursor-pointer">
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-900">Enable GST Calculation & Tax Invoice</div>
+                            <div class="text-[11px] text-slate-600">Turn ON anytime to apply product-wise GST % across store & bills</div>
+                        </div>
+                        <input id="setting-gst-toggle" type="checkbox" onchange="toggleGstSetting(this.checked)" class="w-5 h-5 accent-brand-primary">
+                    </label>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Company GSTIN</label>
+                        <input id="setting-company-gstin" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Razorpay Live Key ID (For Online Payments)</label>
+                        <input id="setting-razorpay-key" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Owner Admin PIN (4+ digits)</label>
+                        <input id="setting-admin-pin" type="text" minlength="4" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-primary text-white text-xs font-extrabold">Save Settings</button>
+                </form>
+
+                <!-- DATA BACKUP & RESTORE -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
+                    <h4 class="font-extrabold text-sm text-slate-900">Catalog & Orders Backup</h4>
+                    <p class="text-[11px] text-slate-500">Download a backup file of all your products, size photos, prices & orders so you never lose data.</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="exportStoreBackup()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Backup
+                        </button>
+                        <label class="py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-brand-primary border border-sky-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore File
+                            <input type="file" accept=".json" onchange="importStoreBackup(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- CART DRAWER & MODALS                       -->
+    <!-- ========================================== -->
+    <div id="cart-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-xs">
+        <div class="w-full max-w-md bg-white h-full flex flex-col justify-between shadow-2xl">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-brand-primary"></i> Your Wholesale Cart
+                </h3>
+                <button onclick="toggleCartDrawer(false)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+            <div id="cart-footer" class="hidden p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+                <div class="space-y-1 text-xs">
+                    <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="cart-subtotal" class="font-bold text-slate-900">₹0</span></div>
+                    <div id="cart-gst-row" class="hidden flex justify-between text-slate-600"><span>Total GST</span><span id="cart-gst" class="font-bold text-slate-900">₹0</span></div>
+                    <div class="flex justify-between text-sm font-black text-slate-900 pt-1.5 border-t border-slate-200">
+                        <span>Grand Total</span><span id="cart-grand-total" class="text-brand-red">₹0</span>
+                    </div>
+                </div>
+                <button onclick="openCheckoutModal()" class="w-full py-3 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-extrabold text-sm shadow-xs transition">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <form onsubmit="handlePlaceOrder(event)" class="w-full max-w-lg bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-black text-lg text-slate-900">Complete Wholesale Order</h3>
+                <button type="button" onclick="closeCheckoutModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Full Name *</label>
+                    <input id="chk-name" type="text" required placeholder="Your Name" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">WhatsApp / Phone *</label>
+                    <input id="chk-phone" type="tel" required placeholder="+91 98765 43210" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Business / Store Name</label>
+                    <input id="chk-company" type="text" placeholder="Optional" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div id="checkout-gstin-wrapper" class="hidden">
+                    <label class="block font-bold text-slate-700 mb-1">Customer GSTIN</label>
+                    <input id="chk-gstin" type="text" placeholder="For GST Input Credit" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1">Delivery Address & Pincode *</label>
+                    <textarea id="chk-address" rows="2" required placeholder="Full shipping address..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700">Payment Method</label>
+                <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                    <label class="p-3 rounded-xl border border-slate-200 flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="payMethod" value="UPI / GPay / PhonePe" checked class="accent-brand-primary"> UPI / GPay
+                    </label>
+                    <label class="p-3 rounded-xl border border-slate-200 flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="payMethod" value="Card / NetBanking" class="accent-brand-primary"> Card / NetBanking
+                    </label>
+                </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Payable Amount</span>
+                <span id="checkout-total-display" class="text-xl font-black text-brand-red">₹0</span>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-extrabold text-sm shadow-sm transition">
+                Confirm & Place Order
+            </button>
+        </form>
+    </div>
+
+    <!-- OWNER ADMIN LOGIN MODAL -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <form onsubmit="handleAdminLoginSubmit(event)" class="w-full max-w-sm bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-900">Owner Admin Login</h3>
+                <button type="button" onclick="closeAdminLoginModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p class="text-xs text-slate-500">Enter your Owner PIN to manage catalog, prices, banners & orders (Default PIN: <span class="font-bold text-slate-800">1234</span>).</p>
+            <div>
+                <input id="admin-pin-input" type="password" required placeholder="Enter Owner PIN" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-center font-black tracking-widest text-base">
+                <p id="admin-login-error" class="hidden text-xs font-bold text-rose-600 mt-1.5">Incorrect PIN. Try 1234.</p>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-brand-primary hover:bg-brand-primaryDark text-white font-extrabold text-xs">Unlock Admin Dashboard</button>
+        </form>
+    </div>
+
+    <!-- TRACK ORDER MODAL -->
+    <div id="track-order-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="w-full max-w-lg bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-900">Track Order & Download Receipt</h3>
+                <button onclick="closeTrackOrderModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <input id="track-order-input" type="text" oninput="handleTrackOrderSearch()" placeholder="Search by Order ID (e.g., LP-2026-841) or Phone..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs">
+            <div id="track-order-results" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- PRINTABLE RECEIPT / INVOICE MODAL -->
+    <div id="invoice-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="w-full max-w-xl bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div id="invoice-printable-body" class="space-y-4"></div>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200">
+                <a id="invoice-whatsapp-share" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Send on WhatsApp</a>
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-brand-primary text-white text-xs font-extrabold">Print / Save PDF</button>
+                <button onclick="closeInvoiceModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-300 mt-14 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+            <div class="space-y-2.5">
+                <div class="text-xl font-black"><span class="text-brand-red">LP</span> <span class="text-white">Packaging</span></div>
+                <p class="text-slate-400 leading-relaxed">Manufacturer & wholesale supplier of tamper-proof courier bags, corrugated boxes, BOPP tapes & e-commerce packaging supplies.</p>
+            </div>
+            <div class="space-y-2">
+                <div class="font-extrabold text-white uppercase tracking-wider">Categories</div>
+                <ul class="space-y-1.5 text-slate-400">
+                    <li><button onclick="filterByCategory('Courier Bags')" class="hover:text-white">Tamper-Proof Courier Bags</button></li>
+                    <li><button onclick="filterByCategory('Corrugated Boxes')" class="hover:text-white">3-Ply & 5-Ply Boxes</button></li>
+                    <li><button onclick="filterByCategory('BOPP Tapes')" class="hover:text-white">Industrial BOPP Tapes</button></li>
+                    <li><button onclick="filterByCategory('Bubble Wrap')" class="hover:text-white">Air-Cushion Bubble Wrap</button></li>
+                </ul>
+            </div>
+            <div class="space-y-2">
+                <div class="font-extrabold text-white uppercase tracking-wider">Contact Us</div>
+                <p class="text-slate-400">No. 14, Villianur Main Road, Puducherry - 605110</p>
+                <p class="text-slate-400">Phone: +91 93440 48139 / +91 87067 4791</p>
+                <p class="text-slate-400">Email: orders@lppackaging.in</p>
+            </div>
+            <div class="space-y-2">
+                <div class="font-extrabold text-white uppercase tracking-wider">Bulk & Custom Printing</div>
+                <p class="text-slate-400">Need custom brand logo printed courier bags or custom box sizes?</p>
+                <a href="https://wa.me/919344048139" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold mt-1">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i> Chat on WhatsApp
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 1. CATEGORIES DATA
+        const categories = [
+            { id: 'Courier Bags', name: 'Courier Bags', subtitle: '55M Tamper-Proof POD', icon: 'mail', color: 'bg-sky-50 text-brand-primary' },
+            { id: 'Corrugated Boxes', name: 'Corrugated Boxes', subtitle: '3-Ply & 5-Ply Kraft', icon: 'box', color: 'bg-red-50 text-brand-red' },
+            { id: 'BOPP Tapes', name: 'BOPP Tapes', subtitle: 'Brown, Clear & Printed', icon: 'disc', color: 'bg-sky-50 text-brand-primary' },
+            { id: 'Bubble Wrap', name: 'Bubble Wrap', subtitle: 'Air-Cushion 50m Rolls', icon: 'layers', color: 'bg-red-50 text-brand-red' },
+            { id: 'Shipping Labels', name: 'Shipping Labels', subtitle: 'Direct Thermal 4x6"', icon: 'tag', color: 'bg-sky-50 text-brand-primary' },
+            { id: 'Garment Covers', name: 'Garment Covers', subtitle: 'Self-Adhesive LDPE', icon: 'shirt', color: 'bg-red-50 text-brand-red' }
+        ];
+
+        // 2. DEFAULT OFFER BANNERS (AUTO-SCROLLS EVERY 2.5s)
+        const defaultOfferBanners = [
+            {
+                id: 'b1',
+                tag: 'FACTORY DIRECT OFFER',
+                title: 'Tamper-Proof Courier Bags Starting at ₹0.92/pc!',
+                subtitle: 'Select any size & bulk pack quantity for instant factory slab rates. Same-day dispatch from Puducherry.',
+                image: 'https://placehold.co/800x400/0F4C81/FFFFFF?text=Courier+Bags+Factory+Sale',
+                ctaText: 'Shop Courier Bags'
+            },
+            {
+                id: 'b2',
+                tag: 'BULK SHIPPING DEAL',
+                title: '3-Ply & 5-Ply Corrugated Boxes + BOPP Tapes Combo',
+                subtitle: 'Heavy-duty burst-factor tested boxes for Amazon, Flipkart & Meesho sellers across India.',
+                image: 'https://placehold.co/800x400/DC2626/FFFFFF?text=Corrugated+Boxes+Bulk+Deals',
+                ctaText: 'Explore Boxes'
+            },
+            {
+                id: 'b3',
+                tag: 'FREE LOCAL DELIVERY',
+                title: 'Same-Day Express Delivery in Puducherry & Tamil Nadu',
+                subtitle: 'Order before 4:00 PM for same-day warehouse dispatch with live tracking.',
+                image: 'https://placehold.co/800x400/0F4C81/FFFFFF?text=Same+Day+Dispatch+LP+Packaging',
+                ctaText: 'Browse Catalog'
+            }
+        ];
+
+        // 3. DEFAULT PRODUCTS CATALOG
+        const defaultProducts = [
+            {
+                id: 'p1',
+                sku: 'LP-CB-55M',
+                hsn: '3923',
+                gstRate: 18,
+                name: 'Tamper-Proof POD Courier Bags (55 Micron)',
+                category: 'Courier Bags',
+                unitType: 'piece',
+                spec: '55 Micron Virgin LDPE • Hot-Melt Glue',
+                badge: 'Best Seller',
+                shortDesc: 'Heavy-duty 55-micron white courier bags with transparent POD jacket and permanent tamper-evident flap seal. Approved for Amazon, Flipkart & Meesho.',
+                fullDesc: 'Manufactured from 100% virgin high-strength 55-micron LDPE film with black inner opacity so contents remain completely private.',
+                variants: [
+                    {
+                        size: '6x8 inch',
+                        basePrice: 1.25,
+                        images: [
+                            'https://placehold.co/600x600/F0F9FF/0F4C81?text=6x8+Inch+Measurement',
+                            'https://placehold.co/600x600/E0F2FE/0F4C81?text=6x8+POD+Jacket+View',
+                            'https://placehold.co/600x600/F8FAFC/334155?text=6x8+100+Pcs+Pack'
+                        ],
+                        slabs: [
+                            { qty: 100, label: '100 Pcs', unitPrice: 1.25 },
+                            { qty: 500, label: '500 Pcs', unitPrice: 1.12 },
+                            { qty: 1000, label: '1,000 Pcs', unitPrice: 1.00 },
+                            { qty: 2500, label: '2,500 Pcs', unitPrice: 0.92 }
+                        ]
+                    },
+                    {
+                        size: '8x10 inch',
+                        basePrice: 1.65,
+                        images: [
+                            'https://placehold.co/600x600/FEF2F2/DC2626?text=8x10+Inch+Measurement',
+                            'https://placehold.co/600x600/E0F2FE/0F4C81?text=8x10+Tamper+Flap',
+                            'https://placehold.co/600x600/F8FAFC/334155?text=8x10+Bundle+Pack'
+                        ],
+                        slabs: [
+                            { qty: 100, label: '100 Pcs', unitPrice: 1.65 },
+                            { qty: 500, label: '500 Pcs', unitPrice: 1.48 },
+                            { qty: 1000, label: '1,000 Pcs', unitPrice: 1.35 },
+                            { qty: 2500, label: '2,500 Pcs', unitPrice: 1.22 }
+                        ]
+                    },
+                    {
+                        size: '10x12 inch',
+                        basePrice: 2.15,
+                        images: [
+                            'https://placehold.co/600x600/F0F9FF/0F4C81?text=10x12+Inch+Measurement',
+                            'https://placehold.co/600x600/E0F2FE/0F4C81?text=10x12+55+Micron+Film'
+                        ],
+                        slabs: [
+                            { qty: 100, label: '100 Pcs', unitPrice: 2.15 },
+                            { qty: 500, label: '500 Pcs', unitPrice: 1.95 },
+                            { qty: 1000, label: '1,000 Pcs', unitPrice: 1.76 }
+                        ]
+                    },
+                    {
+                        size: '12x16 inch',
+                        basePrice: 3.10,
+                        images: [
+                            'https://placehold.co/600x600/FEF2F2/DC2626?text=12x16+Inch+Measurement',
+                            'https://placehold.co/600x600/F8FAFC/334155?text=12x16+Large+Apparel+Bag'
+                        ],
+                        slabs: [
+                            { qty: 50, label: '50 Pcs', unitPrice: 3.25 },
+                            { qty: 100, label: '100 Pcs', unitPrice: 3.10 },
+                            { qty: 500, label: '500 Pcs', unitPrice: 2.80 }
+                        ]
+                    }
+                ],
+                specsTable: [
+                    { label: 'Material', value: '100% Virgin LDPE Co-Extruded Film' },
+                    { label: 'Thickness', value: '55 Micron (Heavy Duty)' },
+                    { label: 'POD Jacket', value: 'Yes — Transparent Side-Load Sleeve' },
+                    { label: 'Adhesive', value: 'Permanent Tamper-Evident Hot Melt' }
+                ],
+                images: [
+                    'https://placehold.co/600x600/F0F9FF/0F4C81?text=55+Micron+POD+Courier+Bags'
+                ]
+            },
+            {
+                id: 'p2',
+                sku: 'LP-BX-3P',
+                hsn: '4819',
+                gstRate: 12,
+                name: '3-Ply Brown Corrugated Shipping Boxes',
+                category: 'Corrugated Boxes',
+                unitType: 'piece',
+                spec: '140 GSM Virgin Kraft • 18 BF High Burst',
+                badge: 'Heavy Duty',
+                shortDesc: 'Crush-resistant 3-ply kraft corrugated boxes shipped flat to save warehouse space.',
+                fullDesc: 'Engineered with high-RCT virgin kraft liners and B-flute corrugation to withstand transit stacking pressure without crushing.',
+                variants: [
+                    {
+                        size: '6x4x2 inch',
+                        basePrice: 6.50,
+                        images: [
+                            'https://placehold.co/600x600/FEF3C7/92400E?text=6x4x2+Inch+Box+Size',
+                            'https://placehold.co/600x600/FDE68A/78350F?text=6x4x2+3-Ply+Flute'
+                        ],
+                        slabs: [
+                            { qty: 100, label: '100 Pcs', unitPrice: 6.50 },
+                            { qty: 500, label: '500 Pcs', unitPrice: 5.85 },
+                            { qty: 1000, label: '1,000 Pcs', unitPrice: 5.30 }
+                        ]
+                    },
+                    {
+                        size: '8x6x4 inch',
+                        basePrice: 9.80,
+                        images: [
+                            'https://placehold.co/600x600/FEF3C7/92400E?text=8x6x4+Inch+Box+Size',
+                            'https://placehold.co/600x600/F8FAFC/334155?text=8x6x4+Flat+Bundle'
+                        ],
+                        slabs: [
+                            { qty: 100, label: '100 Pcs', unitPrice: 9.80 },
+                            { qty: 500, label: '500 Pcs', unitPrice: 8.90 },
+                            { qty: 1000, label: '1,000 Pcs', unitPrice: 8.10 }
+                        ]
+                    }
+                ],
+                specsTable: [
+                    { label: 'Board Ply', value: '3-Ply Corrugated Kraft Board' },
+                    { label: 'Paper GSM', value: '140 GSM Virgin Golden Kraft' },
+                    { label: 'Bursting Factor', value: '18 BF (Transit Tested)' }
+                ],
+                images: [
+                    'https://placehold.co/600x600/FEF3C7/92400E?text=3-Ply+Kraft+Box'
+                ]
+            },
+            {
+                id: 'p3',
+                sku: 'LP-TP-48',
+                hsn: '3919',
+                gstRate: 18,
+                name: 'Industrial BOPP Packaging Tape (65 Meters)',
+                category: 'BOPP Tapes',
+                unitType: 'roll',
+                spec: '42 Micron • High-Tack Acrylic Adhesive',
+                badge: 'Top Rated',
+                shortDesc: 'High-tack acrylic BOPP carton sealing tape in Transparent & Brown.',
+                fullDesc: 'Formulated with high-shear water-based acrylic adhesive that bonds instantly to corrugated cartons.',
+                variants: [
+                    {
+                        size: '2 inch (48mm) - Transparent',
+                        basePrice: 28.00,
+                        slabs: [
+                            { qty: 6, label: '6 Rolls', unitPrice: 28.00 },
+                            { qty: 36, label: '36 Rolls (1 Box)', unitPrice: 25.20 },
+                            { qty: 72, label: '72 Rolls (2 Boxes)', unitPrice: 23.00 }
+                        ]
+                    },
+                    {
+                        size: '2 inch (48mm) - Brown',
+                        basePrice: 28.00,
+                        slabs: [
+                            { qty: 6, label: '6 Rolls', unitPrice: 28.00 },
+                            { qty: 36, label: '36 Rolls (1 Box)', unitPrice: 25.20 },
+                            { qty: 72, label: '72 Rolls (2 Boxes)', unitPrice: 23.00 }
+                        ]
+                    }
+                ],
+                specsTable: [
+                    { label: 'Tape Length', value: '65 Meters Guaranteed' },
+                    { label: 'Film Thickness', value: '42 Micron BOPP' }
+                ],
+                images: [
+                    'https://placehold.co/600x600/E0F2FE/0F4C81?text=BOPP+Tape+65m+Roll',
+                    'https://placehold.co/600x600/FEF3C7/92400E?text=Brown+Carton+Tape',
+                    'https://placehold.co/600x600/F8FAFC/334155?text=Box+of+36+Rolls'
+                ]
+            },
+            {
+                id: 'p4',
+                sku: 'LP-BW-50M',
+                hsn: '3920',
+                gstRate: 18,
+                name: 'Air-Cushion Protective Bubble Wrap Roll',
+                category: 'Bubble Wrap',
+                unitType: 'roll',
+                spec: '10mm Bubble • 50 Meter Length • 350 GSM',
+                badge: 'Fragile Care',
+                shortDesc: 'Superior air-retention virgin polyethylene bubble wrap roll for fragile e-commerce parcels.',
+                fullDesc: 'Co-extruded barrier-sealed air bubbles prevent air loss during long-distance courier transit.',
+                variants: [
+                    {
+                        size: '1 Meter Width x 50m Roll',
+                        basePrice: 490.00,
+                        slabs: [
+                            { qty: 1, label: '1 Roll', unitPrice: 490.00 },
+                            { qty: 3, label: '3 Rolls', unitPrice: 445.00 },
+                            { qty: 5, label: '5 Rolls', unitPrice: 410.00 }
+                        ]
+                    },
+                    {
+                        size: '0.5 Meter Width x 50m Roll',
+                        basePrice: 265.00,
+                        slabs: [
+                            { qty: 1, label: '1 Roll', unitPrice: 265.00 },
+                            { qty: 4, label: '4 Rolls', unitPrice: 240.00 },
+                            { qty: 10, label: '10 Rolls', unitPrice: 215.00 }
+                        ]
+                    }
+                ],
+                specsTable: [
+                    { label: 'Bubble Diameter', value: '10mm Standard Cushion' },
+                    { label: 'Roll Length', value: '50 Meters Full' }
+                ],
+                images: [
+                    'https://placehold.co/600x600/F1F5F9/334155?text=Bubble+Wrap+50m+Roll',
+                    'https://placehold.co/600x600/E0F2FE/0F4C81?text=10mm+Air+Cushion'
+                ]
+            }
+        ];
+
+        // 4. APPLICATION STATE
+        let products = [];
+        let offerBanners = [];
+        let orders = [];
+        let storeSettings = {
+            gstEnabled: false,
+            gstin: '34AABCL9821P1Z5',
+            razorpayKey: '',
+            adminPin: '1234'
+        };
+
+        let selectedCategory = 'ALL';
+        let searchQuery = '';
+        let cart = [];
+        let activePdpState = { productId: null, variantIndex: 0, tierIndex: 0, multiplier: 1, imageIndex: 0 };
+        let activeBannerIndex = 0;
+        let heroBannerInterval = null;
+        let isAdminAuthenticated = false;
+
+        // 5. PERSISTENCE (STABLE STORAGE KEY)
+        function loadInitialState() {
+            try {
+                const raw = localStorage.getItem('lp_packaging_prod_state_v2');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    products = (parsed.products && parsed.products.length > 0) ? parsed.products : JSON.parse(JSON.stringify(defaultProducts));
+                    offerBanners = (parsed.offerBanners && parsed.offerBanners.length > 0) ? parsed.offerBanners : JSON.parse(JSON.stringify(defaultOfferBanners));
+                    orders = parsed.orders || [];
+                    if (parsed.storeSettings) storeSettings = { ...storeSettings, ...parsed.storeSettings };
+                } else {
+                    products = JSON.parse(JSON.stringify(defaultProducts));
+                    offerBanners = JSON.parse(JSON.stringify(defaultOfferBanners));
+                    orders = [
+                        {
+                            id: 'LP-2026-841',
+                            customer: 'Arun Textiles',
+                            phone: '+91 98423 11092',
+                            company: 'Arun Textiles Pvt Ltd',
+                            gstin: '',
+                            address: '45 Mission Street, Puducherry - 605001',
+                            summary: 'Tamper-Proof POD Courier Bags (6x8 inch × 1000 Pcs)',
+                            items: [{ name: 'Tamper-Proof POD Courier Bags (55 Micron)', size: '6x8 inch', totalUnits: 1000, unitType: 'piece', unitPrice: 1.00, hsn: '3923', gstRate: 18, subtotal: 1000, gst: 0, total: 1000 }],
+                            subtotal: 1000,
+                            gst: 0,
+                            gstApplied: false,
+                            total: 1000,
+                            paymentMethod: 'UPI / GPay',
+                            status: 'Dispatched',
+                            date: '22 Dec 2026'
+                        }
+                    ];
+                }
+            } catch (err) {
+                products = JSON.parse(JSON.stringify(defaultProducts));
+                offerBanners = JSON.parse(JSON.stringify(defaultOfferBanners));
+                orders = [];
+            }
+        }
+
+        function persistProductionState() {
+            try {
+                localStorage.setItem('lp_packaging_prod_state_v2', JSON.stringify({ products, offerBanners, orders, storeSettings }));
+            } catch (e) {}
+        }
+
+        function exportStoreBackup() {
+            const payload = JSON.stringify({ products, offerBanners, orders, storeSettings }, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lp-packaging-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON file downloaded!', 'success');
+        }
+
+        function importStoreBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.products) products = parsed.products;
+                    if (parsed.offerBanners) offerBanners = parsed.offerBanners;
+                    if (parsed.orders) orders = parsed.orders;
+                    if (parsed.storeSettings) storeSettings = { ...storeSettings, ...parsed.storeSettings };
+                    persistProductionState();
+                    syncSettingsInputs();
+                    applyGstUiState();
+                    renderHeroBanners();
+                    renderProducts();
+                    renderAdminProducts();
+                    renderAdminBanners();
+                    renderAdminOrders();
+                    showToast('Backup restored successfully!', 'success');
+                } catch (err) {
+                    showToast('Invalid backup JSON file.', 'info');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // 6. STORE SETTINGS & MODE SWITCHING
+        function syncSettingsInputs() {
+            const gstToggle = document.getElementById('setting-gst-toggle');
+            if (gstToggle) gstToggle.checked = !!storeSettings.gstEnabled;
+            const gstinInput = document.getElementById('setting-company-gstin');
+            if (gstinInput) gstinInput.value = storeSettings.gstin || '';
+            const rzpInput = document.getElementById('setting-razorpay-key');
+            if (rzpInput) rzpInput.value = storeSettings.razorpayKey || '';
+            const pinInput = document.getElementById('setting-admin-pin');
+            if (pinInput) pinInput.value = storeSettings.adminPin || '1234';
+        }
+
+        function applyGstUiState() {
+            const isGstOn = !!storeSettings.gstEnabled;
+            const pill = document.getElementById('admin-gst-status-pill');
+            if (pill) {
+                pill.innerText = isGstOn ? 'GST: ON (Active)' : 'GST: OFF';
+                pill.className = isGstOn
+                    ? 'px-3 py-1 rounded-full text-xs font-extrabold border border-teal-200 bg-teal-50 text-teal-700'
+                    : 'px-3 py-1 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-100 text-slate-600';
+            }
+            const cartGstRow = document.getElementById('cart-gst-row');
+            if (cartGstRow) cartGstRow.classList.toggle('hidden', !isGstOn);
+        }
+
+        function toggleGstSetting(isEnabled) {
+            storeSettings.gstEnabled = !!isEnabled;
+            applyGstUiState();
+            renderProducts();
+            if (!document.getElementById('store-pdp-subview').classList.contains('hidden')) renderProductDetailPage();
+            updateCartUI();
+            persistProductionState();
+            showToast(isEnabled ? 'GST Calculation ENABLED' : 'GST Calculation DISABLED', 'info');
+        }
+
+        function handleSaveStoreSettings(e) {
+            e.preventDefault();
+            storeSettings.gstEnabled = !!document.getElementById('setting-gst-toggle')?.checked;
+            storeSettings.gstin = document.getElementById('setting-company-gstin')?.value.trim() || '';
+            storeSettings.razorpayKey = document.getElementById('setting-razorpay-key')?.value.trim() || '';
+            const newPin = document.getElementById('setting-admin-pin')?.value.trim();
+            if (newPin && newPin.length >= 4) storeSettings.adminPin = newPin;
+            applyGstUiState();
+            renderProducts();
+            updateCartUI();
+            persistProductionState();
+            showToast('Store settings saved!', 'success');
+        }
+
+        function switchAppMode(mode) {
+            const storeView = document.getElementById('storefront-view');
+            const adminView = document.getElementById('admin-view');
+            const btnStore = document.getElementById('btn-mode-store');
+            const btnAdmin = document.getElementById('btn-mode-admin');
+            const btnLogout = document.getElementById('btn-admin-logout');
+
+            if (mode === 'admin') {
+                if (!isAdminAuthenticated) {
+                    openAdminLoginModal();
+                    return;
+                }
+                storeView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                btnLogout.classList.remove('hidden');
+                btnAdmin.className = 'px-3 py-1 rounded-md text-xs font-bold bg-brand-red text-white flex items-center gap-1.5 shadow-2xs transition';
+                btnStore.className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition';
+                renderAdminProducts();
+                renderAdminBanners();
+                renderAdminOrders();
+            } else {
+                adminView.classList.add('hidden');
+                storeView.classList.remove('hidden');
+                btnLogout.classList.add('hidden');
+                btnStore.className = 'px-3 py-1 rounded-md text-xs font-bold bg-white text-brand-primary shadow-2xs flex items-center gap-1.5 transition';
+                btnAdmin.className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition';
+                renderProducts();
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // 7. AUTO-SCROLLING HERO OFFER BANNERS
+        function renderHeroBanners() {
+            const track = document.getElementById('hero-banner-track');
+            const dots = document.getElementById('hero-banner-dots');
+            if (!track || !dots) return;
+
+            if (activeBannerIndex >= offerBanners.length) activeBannerIndex = 0;
+
+            track.innerHTML = offerBanners.map(b => `
+                <div class="w-full shrink-0 p-5 sm:p-8 lg:p-10 grid md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-7 space-y-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-red/10 text-brand-red text-xs font-extrabold border border-brand-red/20">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${b.tag}
+                        </span>
+                        <h1 class="text-xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">${b.title}</h1>
+                        <p class="text-slate-600 text-xs sm:text-sm max-w-xl leading-relaxed">${b.subtitle || 'Direct manufacturer pricing with same-day dispatch across India.'}</p>
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <a href="#popular-products" class="px-5 py-2.5 bg-brand-primary hover:bg-brand-primaryDark text-white font-bold rounded-xl text-xs sm:text-sm shadow-xs flex items-center gap-2 transition">
+                                <span>${b.ctaText || 'Shop Now'}</span>
+                                <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                            </a>
+                            <a href="https://wa.me/919344048139?text=Hi%20LP%20Packaging,%20I%20saw%20your%20offer:%20${encodeURIComponent(b.title)}" target="_blank" class="px-4 py-2.5 bg-white hover:bg-red-50 text-brand-red border border-red-200 font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
+                                <i data-lucide="message-circle" class="w-4 h-4 text-brand-red"></i>
+                                <span>WhatsApp Bulk Enquiry</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="md:col-span-5">
+                        <div class="aspect-[16/9] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white">
+                            <img src="${b.image}" alt="${b.title}" onerror="this.src='https://placehold.co/800x400/0F4C81/FFFFFF?text=LP+Packaging+Offers'" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            dots.innerHTML = offerBanners.map((_, idx) => `
+                <button onclick="goToHeroBanner(${idx})" class="h-2 rounded-full transition-all ${idx === activeBannerIndex ? 'w-6 bg-brand-red' : 'w-2 bg-slate-300 hover:bg-slate-400'}"></button>
+            `).join('');
+
+            track.style.transform = `translateX(-${activeBannerIndex * 100}%)`;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function moveHeroBanner(step) {
+            if (offerBanners.length <= 1) return;
+            activeBannerIndex = (activeBannerIndex + step + offerBanners.length) % offerBanners.length;
+            renderHeroBanners();
+            startHeroBannerAutoScroll();
+        }
+
+        function goToHeroBanner(idx) {
+            activeBannerIndex = idx;
+            renderHeroBanners();
+            startHeroBannerAutoScroll();
+        }
+
+        function startHeroBannerAutoScroll() {
+            if (heroBannerInterval) clearInterval(heroBannerInterval);
+            heroBannerInterval = setInterval(() => {
+                if (offerBanners.length > 1) {
+                    activeBannerIndex = (activeBannerIndex + 1) % offerBanners.length;
+                    const track = document.getElementById('hero-banner-track');
+                    const dots = document.getElementById('hero-banner-dots');
+                    if (track) track.style.transform = `translateX(-${activeBannerIndex * 100}%)`;
+                    if (dots) {
+                        dots.innerHTML = offerBanners.map((_, idx) => `
+                            <button onclick="goToHeroBanner(${idx})" class="h-2 rounded-full transition-all ${idx === activeBannerIndex ? 'w-6 bg-brand-red' : 'w-2 bg-slate-300 hover:bg-slate-400'}"></button>
+                        `).join('');
+                    }
+                }
+            }, 2500);
+        }
+
+        function handleBannerImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('banner-img-input').value = e.target.result;
+                showToast('Offer banner image uploaded!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleAddOfferBanner(e) {
+            e.preventDefault();
+            const tag = document.getElementById('banner-tag-input').value.trim() || 'SPECIAL OFFER';
+            const title = document.getElementById('banner-title-input').value.trim();
+            const imgInput = document.getElementById('banner-img-input').value.trim();
+            const fallbackImg = `https://placehold.co/800x400/0F4C81/FFFFFF?text=${encodeURIComponent(title.slice(0, 32))}`;
+
+            offerBanners.unshift({
+                id: 'b' + Date.now(),
+                tag,
+                title,
+                subtitle: 'Direct wholesale manufacturer pricing from LP Packaging, Puducherry.',
+                image: imgInput || fallbackImg,
+                ctaText: 'Explore Offers'
+            });
+
+            document.getElementById('banner-title-input').value = '';
+            document.getElementById('banner-img-input').value = '';
+            activeBannerIndex = 0;
+            renderHeroBanners();
+            renderAdminBanners();
+            persistProductionState();
+            showToast('New Offer Banner added!', 'success');
+        }
+
+        function deleteOfferBanner(bannerId) {
+            if (offerBanners.length <= 1) return;
+            offerBanners = offerBanners.filter(b => b.id !== bannerId);
+            activeBannerIndex = 0;
+            renderHeroBanners();
+            renderAdminBanners();
+            persistProductionState();
+        }
+
+        function renderAdminBanners() {
+            const list = document.getElementById('admin-banners-list');
+            if (!list) return;
+            list.innerHTML = offerBanners.map(b => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
+                    <div class="aspect-[16/9] rounded-lg overflow-hidden bg-white border border-slate-200">
+                        <img src="${b.image}" alt="${b.title}" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold text-brand-red uppercase">${b.tag}</span>
+                        <div class="text-xs font-bold text-slate-900 line-clamp-1">${b.title}</div>
+                    </div>
+                    <button type="button" onclick="deleteOfferBanner('${b.id}')" class="w-full py-1.5 bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 rounded-lg text-[11px] font-bold transition">Remove Banner</button>
+                </div>
+            `).join('');
+        }
+
+        // 8. CATEGORY & PRODUCT GRID
+        function renderHorizontalNav() {
+            const nav = document.getElementById('horizontal-category-nav');
+            if (!nav) return;
+            const items = [{ id: 'ALL', name: 'All Products' }, ...categories];
+            nav.innerHTML = items.map(c => `
+                <button onclick="filterByCategory('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${selectedCategory === c.id ? 'bg-brand-primary text-white shadow-2xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    ${c.name}
+                </button>
+            `).join('');
+        }
+
+        function renderCategories() {
+            const grid = document.getElementById('category-grid');
+            if (!grid) return;
+            grid.innerHTML = categories.map(c => `
+                <button onclick="filterByCategory('${c.id}')" class="p-3.5 rounded-2xl border text-left transition flex flex-col justify-between gap-2.5 ${selectedCategory === c.id ? 'border-brand-primary bg-sky-50/70 shadow-xs' : 'border-slate-200 bg-white hover:border-brand-primary/40 hover:shadow-2xs'}">
+                    <div class="w-10 h-10 rounded-xl ${c.color} flex items-center justify-center"><i data-lucide="${c.icon}" class="w-5 h-5"></i></div>
+                    <div>
+                        <div class="font-extrabold text-xs sm:text-sm text-slate-900 leading-tight">${c.name}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${c.subtitle}</div>
+                    </div>
+                </button>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function filterByCategory(catId) {
+            selectedCategory = catId;
+            closeProductDetail();
+            renderHorizontalNav();
+            renderCategories();
+            renderProducts();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val;
+            const dInp = document.getElementById('desktop-search-input');
+            const mInp = document.getElementById('mobile-search-input');
+            if (dInp && dInp.value !== val) dInp.value = val;
+            if (mInp && mInp.value !== val) mInp.value = val;
+            if (!document.getElementById('store-pdp-subview').classList.contains('hidden')) closeProductDetail();
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const heading = document.getElementById('products-section-heading');
+            if (!grid || !heading) return;
+
+            let filtered = products;
+            if (selectedCategory !== 'ALL') {
+                filtered = filtered.filter(p => p.category === selectedCategory);
+                heading.innerText = `${selectedCategory} — Wholesale Catalog`;
+            } else {
+                heading.innerText = 'Popular Packaging Products';
+            }
+
+            if (searchQuery.trim() !== '') {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(p =>
+                    p.name.toLowerCase().includes(q) ||
+                    p.category.toLowerCase().includes(q) ||
+                    p.spec.toLowerCase().includes(q) ||
+                    (p.hsn && p.hsn.includes(q)) ||
+                    p.variants.some(v => v.size.toLowerCase().includes(q))
+                );
+                heading.innerText = `Search Results for "${searchQuery}"`;
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3"><h3 class="font-bold text-slate-900">No packaging products matched your search</h3><button onclick="filterByCategory('ALL'); handleSearch('');" class="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-lg">Reset Filters</button></div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const allPrices = p.variants.flatMap(v => (v.slabs && v.slabs.length > 0) ? v.slabs.map(s => s.unitPrice) : [v.basePrice]);
+                const minPrice = Math.min(...allPrices);
+                const unitText = p.unitType === 'roll' ? 'roll' : 'pc';
+                const sizesPreview = p.variants.slice(0, 3).map(v => v.size).join(' • ');
+                const prodGstRate = p.gstRate !== undefined ? p.gstRate : 18;
+                const priceSubLabel = storeSettings.gstEnabled ? `+ ${prodGstRate}% GST` : 'Wholesale Rate';
+
+                return `
+                    <div onclick="openProductDetail('${p.id}')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md hover:border-brand-primary/50 transition flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-square bg-slate-50 overflow-hidden border-b border-slate-100">
+                                <img src="${p.images[0]}" alt="${p.name}" onerror="this.src='https://placehold.co/600x600/F0F9FF/0F4C81?text=LP+Packaging'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-primary text-white">${p.badge || 'Wholesale'}</span>
+                                <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/95 text-slate-700 border border-slate-200">${p.variants.length} Sizes</span>
+                            </div>
+                            <div class="p-3.5 sm:p-4 space-y-1.5">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-brand-primary">${p.category}</div>
+                                <h3 class="font-bold text-xs sm:text-sm text-slate-900 line-clamp-2 group-hover:text-brand-primary transition leading-snug">${p.name}</h3>
+                                <p class="text-[11px] text-slate-500 line-clamp-1">${p.spec}</p>
+                                <div class="pt-1">
+                                    <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 inline-block truncate max-w-full">Sizes: ${sizesPreview}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-3.5 sm:px-4 pb-3.5 sm:pb-4 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-medium">Starting from</div>
+                                <div class="flex items-baseline gap-1">
+                                    <span class="text-sm sm:text-base font-extrabold text-slate-900">₹${minPrice.toFixed(2)}</span>
+                                    <span class="text-[10px] text-slate-500">/${unitText} ${priceSubLabel}</span>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1.5 rounded-xl bg-sky-50 group-hover:bg-brand-primary text-brand-primary group-hover:text-white text-xs font-bold transition shrink-0">Select Size</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 9. PRODUCT DETAIL PAGE (PDP)
+        function openProductDetail(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+            activePdpState = { productId: prod.id, variantIndex: 0, tierIndex: 0, multiplier: 1, imageIndex: 0 };
+            document.getElementById('store-home-subview').classList.add('hidden');
+            document.getElementById('store-pdp-subview').classList.remove('hidden');
+            document.getElementById('mobile-pdp-sticky-bar').classList.remove('hidden');
+            renderProductDetailPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeProductDetail() {
+            document.getElementById('store-pdp-subview').classList.add('hidden');
+            document.getElementById('mobile-pdp-sticky-bar').classList.add('hidden');
+            document.getElementById('store-home-subview').classList.remove('hidden');
+        }
+
+        function getPdpCalculation() {
+            const prod = products.find(p => p.id === activePdpState.productId);
+            const variant = prod.variants[activePdpState.variantIndex] || prod.variants[0];
+            const slabs = (variant.slabs && variant.slabs.length > 0)
+                ? variant.slabs
+                : [{ qty: prod.unitType === 'roll' ? 1 : 100, label: prod.unitType === 'roll' ? '1 Roll' : '100 Pcs', unitPrice: variant.basePrice }];
+            const safeTierIdx = activePdpState.tierIndex < slabs.length ? activePdpState.tierIndex : 0;
+            activePdpState.tierIndex = safeTierIdx;
+            const tier = slabs[safeTierIdx];
+
+            const baseUnit = slabs[0].unitPrice;
+            const discountedUnit = tier.unitPrice;
+            const totalUnits = tier.qty * activePdpState.multiplier;
+            const rawSubtotal = Math.round(baseUnit * totalUnits);
+            const subtotal = Math.round(discountedUnit * totalUnits);
+            const discountSaved = Math.max(0, rawSubtotal - subtotal);
+            const prodGstRate = prod.gstRate !== undefined ? prod.gstRate : 18;
+            const gst = storeSettings.gstEnabled ? Math.round(subtotal * (prodGstRate / 100)) : 0;
+            const grandTotal = subtotal + gst;
+
+            return { prod, variant, tiers: slabs, tier, baseUnit, discountedUnit, totalUnits, subtotal, discountSaved, prodGstRate, gst, grandTotal };
+        }
+
+        function renderProductDetailPage() {
+            const { prod, variant, tiers, tier, baseUnit, discountedUnit, totalUnits, subtotal, discountSaved, prodGstRate, gst, grandTotal } = getPdpCalculation();
+            const unitName = prod.unitType === 'roll' ? 'roll' : 'piece';
+            const unitPlural = prod.unitType === 'roll' ? 'Rolls' : 'Pcs';
+
+            document.getElementById('pdp-breadcrumb-cat').innerText = prod.category;
+            document.getElementById('pdp-breadcrumb-title').innerText = prod.name;
+            document.getElementById('pdp-category-tag').innerText = prod.category;
+            document.getElementById('pdp-sku').innerText = `SKU: ${prod.sku} • HSN: ${prod.hsn || '3923'}`;
+            document.getElementById('pdp-title').innerText = prod.name;
+            document.getElementById('pdp-short-desc').innerText = prod.shortDesc;
+            document.getElementById('pdp-badge').innerText = prod.badge || 'Wholesale';
+            document.getElementById('pdp-highlight-spec').innerText = prod.spec;
+
+            const variantImgs = (variant.images || []).filter(Boolean);
+            const fallbackImgs = (prod.images || []).filter(Boolean);
+            const validImages = variantImgs.length > 0 ? variantImgs : fallbackImgs;
+            if (activePdpState.imageIndex >= validImages.length) activePdpState.imageIndex = 0;
+
+            const activeImg = validImages[activePdpState.imageIndex] || validImages[0];
+            const mainImgEl = document.getElementById('pdp-main-image');
+            mainImgEl.src = activeImg;
+            resetPdpImageZoom();
+
+            document.getElementById('pdp-thumbnails').innerHTML = validImages.map((img, idx) => `
+                <button onclick="selectPdpImage(${idx})" class="aspect-square rounded-xl overflow-hidden border-2 transition ${activePdpState.imageIndex === idx ? 'border-brand-primary ring-2 ring-brand-primary/20' : 'border-slate-200 hover:border-slate-400'}">
+                    <img src="${img}" alt="${variant.size} Photo ${idx + 1}" class="w-full h-full object-cover">
+                </button>
+            `).join('');
+
+            document.getElementById('pdp-live-unit-price').innerText = `₹${discountedUnit.toFixed(2)}`;
+            document.getElementById('pdp-unit-suffix').innerText = `/ ${unitName}`;
+            document.getElementById('pdp-unit-price-sub').innerText = storeSettings.gstEnabled
+                ? `Direct slab rate for ${variant.size} (${tier.label}) • Excl. ${prodGstRate}% GST`
+                : `Direct slab rate for ${variant.size} (${tier.label}) • Wholesale Price`;
+
+            const strikeEl = document.getElementById('pdp-strike-unit-price');
+            const saveBadgeEl = document.getElementById('pdp-savings-badge');
+            if (discountedUnit < baseUnit) {
+                strikeEl.innerText = `₹${baseUnit.toFixed(2)}`;
+                strikeEl.classList.remove('hidden');
+                saveBadgeEl.classList.remove('hidden');
+            } else {
+                strikeEl.classList.add('hidden');
+                saveBadgeEl.classList.add('hidden');
+            }
+
+            document.getElementById('pdp-size-options').innerHTML = prod.variants.map((v, idx) => {
+                const isSelected = activePdpState.variantIndex === idx;
+                const vSlabs = (v.slabs && v.slabs.length > 0) ? v.slabs : [{ unitPrice: v.basePrice }];
+                const startRate = Math.min(...vSlabs.map(s => s.unitPrice));
+                return `
+                    <button onclick="selectPdpVariant(${idx})" class="p-3 rounded-xl border-2 text-left transition ${isSelected ? 'border-brand-primary bg-sky-50/70 shadow-2xs' : 'border-slate-200 bg-white hover:border-slate-400'}">
+                        <div class="text-xs sm:text-sm font-extrabold ${isSelected ? 'text-brand-primary' : 'text-slate-900'}">${v.size}</div>
+                        <div class="text-[11px] font-medium text-slate-500 mt-0.5">From ₹${startRate.toFixed(2)} / ${unitName}</div>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('pdp-qty-tiers').innerHTML = tiers.map((t, idx) => {
+                const isSelected = activePdpState.tierIndex === idx;
+                const isBulk = t.unitPrice < baseUnit;
+                return `
+                    <button onclick="selectPdpTier(${idx})" class="p-3 rounded-xl border-2 text-left transition ${isSelected ? 'border-brand-red bg-red-50/50 shadow-2xs' : 'border-slate-200 bg-white hover:border-slate-400'}">
+                        ${isBulk ? `<span class="inline-block px-1.5 py-0.5 rounded bg-brand-red text-white text-[9px] font-extrabold uppercase mb-1">Bulk Rate</span>` : `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9px] font-bold uppercase mb-1">Standard</span>`}
+                        <div class="text-xs sm:text-sm font-extrabold text-slate-900">${t.label}</div>
+                        <div class="text-[11px] font-semibold ${isSelected ? 'text-brand-red' : 'text-slate-500'} mt-0.5">₹${t.unitPrice.toFixed(2)} / ${unitName}</div>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('pdp-multiplier-val').innerText = activePdpState.multiplier;
+            document.getElementById('pdp-total-pieces-text').innerText = `Total: ${totalUnits.toLocaleString('en-IN')} ${unitPlural} (${activePdpState.multiplier} × ${tier.label})`;
+            document.getElementById('pdp-calc-formula').innerText = `₹${discountedUnit.toFixed(2)} × ${totalUnits.toLocaleString('en-IN')} ${unitPlural}`;
+            document.getElementById('pdp-calc-subtotal').innerText = `₹${subtotal.toLocaleString('en-IN')}`;
+
+            const discRow = document.getElementById('pdp-calc-discount-row');
+            if (discountSaved > 0) {
+                discRow.classList.remove('hidden');
+                document.getElementById('pdp-calc-discount').innerText = `- ₹${discountSaved.toLocaleString('en-IN')}`;
+            } else {
+                discRow.classList.add('hidden');
+            }
+
+            const gstRow = document.getElementById('pdp-calc-gst-row');
+            if (storeSettings.gstEnabled) {
+                gstRow.classList.remove('hidden');
+                document.getElementById('pdp-calc-gst-label').innerText = `GST (${prodGstRate}%)`;
+                document.getElementById('pdp-calc-gst').innerText = `₹${gst.toLocaleString('en-IN')}`;
+            } else {
+                gstRow.classList.add('hidden');
+            }
+            document.getElementById('pdp-calc-grand-total').innerText = `₹${grandTotal.toLocaleString('en-IN')}`;
+            document.getElementById('mobile-pdp-sticky-total').innerText = `₹${grandTotal.toLocaleString('en-IN')}`;
+            document.getElementById('mobile-pdp-sticky-sub').innerText = `${totalUnits.toLocaleString('en-IN')} ${unitPlural}`;
+
+            const waText = encodeURIComponent(`Hi LP Packaging! I want to order:\n• Product: ${prod.name}\n• Size: ${variant.size}\n• Quantity: ${totalUnits} ${unitPlural} (@ ₹${discountedUnit.toFixed(2)}/${unitName})\n• Total: ₹${grandTotal}`);
+            document.getElementById('pdp-whatsapp-btn').href = `https://wa.me/919344048139?text=${waText}`;
+
+            document.getElementById('pdp-full-description').innerText = prod.fullDesc || prod.shortDesc;
+            document.getElementById('pdp-specs-table').innerHTML = (prod.specsTable || []).map(row => `
+                <tr><td class="py-2.5 px-3.5 font-semibold text-slate-600 bg-slate-50 w-2/5">${row.label}</td><td class="py-2.5 px-3.5 text-slate-900 font-medium">${row.value}</td></tr>
+            `).join('');
+
+            document.getElementById('pdp-chart-size').innerText = variant.size;
+            document.getElementById('pdp-slab-chart-body').innerHTML = tiers.map(t => `
+                <tr><td class="py-2.5 px-3 font-bold text-slate-800">${t.label}</td><td class="py-2.5 px-3 font-extrabold text-brand-primary">₹${t.unitPrice.toFixed(2)} / ${unitName}</td><td class="py-2.5 px-3 font-bold text-slate-700">₹${Math.round(t.qty * t.unitPrice).toLocaleString('en-IN')} / pack</td></tr>
+            `).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function selectPdpImage(idx) { activePdpState.imageIndex = idx; renderProductDetailPage(); }
+        function selectPdpVariant(idx) { activePdpState.variantIndex = idx; activePdpState.tierIndex = 0; activePdpState.multiplier = 1; activePdpState.imageIndex = 0; renderProductDetailPage(); }
+        function selectPdpTier(idx) { activePdpState.tierIndex = idx; activePdpState.multiplier = 1; renderProductDetailPage(); }
+        function changePdpMultiplier(delta) { activePdpState.multiplier = Math.max(1, activePdpState.multiplier + delta); renderProductDetailPage(); }
+
+        function handlePdpImageZoom(event) {
+            const container = document.getElementById('pdp-zoom-container');
+            const img = document.getElementById('pdp-main-image');
+            if (!container || !img) return;
+            const rect = container.getBoundingClientRect();
+            const xPercent = ((event.clientX - rect.left) / rect.width) * 100;
+            const yPercent = ((event.clientY - rect.top) / rect.height) * 100;
+            img.style.transformOrigin = `${xPercent}% ${yPercent}%`;
+            img.style.transform = 'scale(2)';
+        }
+
+        function resetPdpImageZoom() {
+            const img = document.getElementById('pdp-main-image');
+            if (!img) return;
+            img.style.transformOrigin = 'center center';
+            img.style.transform = 'scale(1)';
+        }
+
+        function addCurrentPdpToCart(openCheckout = false) {
+            const { prod, variant, discountedUnit, totalUnits, subtotal, prodGstRate, gst, grandTotal } = getPdpCalculation();
+            const variantImg = (variant.images && variant.images[0]) ? variant.images[0] : prod.images[0];
+            const existingIdx = cart.findIndex(item => item.productId === prod.id && item.size === variant.size && item.unitPrice === discountedUnit);
+            if (existingIdx !== -1) {
+                cart[existingIdx].totalUnits += totalUnits;
+                cart[existingIdx].subtotal = Math.round(cart[existingIdx].totalUnits * discountedUnit);
+                cart[existingIdx].gst = storeSettings.gstEnabled ? Math.round(cart[existingIdx].subtotal * (prodGstRate / 100)) : 0;
+                cart[existingIdx].total = cart[existingIdx].subtotal + cart[existingIdx].gst;
+            } else {
+                cart.push({
+                    cartItemId: 'ci_' + Date.now(),
+                    productId: prod.id,
+                    name: prod.name,
+                    hsn: prod.hsn || '3923',
+                    gstRate: prodGstRate,
+                    image: variantImg,
+                    size: variant.size,
+                    unitType: prod.unitType,
+                    unitPrice: discountedUnit,
+                    totalUnits,
+                    subtotal,
+                    gst,
+                    total: grandTotal
+                });
+            }
+            updateCartUI();
+            if (openCheckout) {
+                openCheckoutModal();
+            } else {
+                showToast(`Added ${totalUnits} ${prod.unitType === 'roll' ? 'Rolls' : 'Pcs'} to Cart!`, 'success');
+                toggleCartDrawer(true);
+            }
+        }
+
+        // 10. CART & CHECKOUT (WITH RAZORPAY LIVE GATEWAY SUPPORT)
+        function toggleCartDrawer(forceOpen = null) {
+            const drawer = document.getElementById('cart-drawer');
+            const isHidden = drawer.classList.contains('hidden');
+            if (forceOpen === true || (forceOpen === null && isHidden)) drawer.classList.remove('hidden');
+            else drawer.classList.add('hidden');
+        }
+
+        function removeFromCart(cartItemId) {
+            cart = cart.filter(c => c.cartItemId !== cartItemId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const countBadge = document.getElementById('cart-badge');
+            const itemsContainer = document.getElementById('cart-items-container');
+            const footer = document.getElementById('cart-footer');
+            if (!countBadge || !itemsContainer || !footer) return;
+
+            countBadge.innerText = cart.length;
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = `<div class="text-center py-12 space-y-2"><p class="text-sm font-bold text-slate-700">Your bulk cart is empty</p><p class="text-xs text-slate-500">Select any packaging product, size & quantity pack.</p></div>`;
+                footer.classList.add('hidden');
+                return;
+            }
+
+            let subtotal = 0;
+            let gstTotal = 0;
+            itemsContainer.innerHTML = cart.map(item => {
+                const itemGst = storeSettings.gstEnabled ? Math.round(item.subtotal * ((item.gstRate || 18) / 100)) : 0;
+                item.gst = itemGst;
+                item.total = item.subtotal + itemGst;
+                subtotal += item.subtotal;
+                gstTotal += itemGst;
+                return `
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex gap-3 items-start">
+                        <img src="${item.image}" class="w-14 h-14 rounded-lg object-cover border border-slate-200 bg-white shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold text-slate-900 line-clamp-1">${item.name}</div>
+                            <div class="text-[11px] font-semibold text-brand-primary mt-0.5">Size: ${item.size} • ${item.totalUnits} ${item.unitType === 'roll' ? 'Rolls' : 'Pcs'}</div>
+                            <div class="text-xs font-extrabold text-slate-900 mt-1">₹${item.total.toLocaleString('en-IN')}</div>
+                        </div>
+                        <button onclick="removeFromCart('${item.cartItemId}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('cart-subtotal').innerText = `₹${subtotal.toLocaleString('en-IN')}`;
+            document.getElementById('cart-gst').innerText = `₹${gstTotal.toLocaleString('en-IN')}`;
+            document.getElementById('cart-grand-total').innerText = `₹${(subtotal + gstTotal).toLocaleString('en-IN')}`;
+            footer.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            toggleCartDrawer(false);
+            const total = cart.reduce((acc, i) => acc + i.total, 0);
+            document.getElementById('checkout-total-display').innerText = `₹${total.toLocaleString('en-IN')}`;
+            document.getElementById('checkout-gstin-wrapper').classList.toggle('hidden', !storeSettings.gstEnabled);
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function closeCheckoutModal() { document.getElementById('checkout-modal').classList.add('hidden'); }
+
+        function finalizeOrderRecord(orderData) {
+            orders.unshift(orderData);
+            cart = [];
+            updateCartUI();
+            closeCheckoutModal();
+            renderAdminOrders();
+            persistProductionState();
+            showToast(`Order ${orderData.id} confirmed!`, 'success');
+            openInvoiceModal(orderData.id);
+        }
+
+        function handlePlaceOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('chk-name').value.trim();
+            const phone = document.getElementById('chk-phone').value.trim();
+            const company = document.getElementById('chk-company').value.trim();
+            const gstin = document.getElementById('chk-gstin').value.trim();
+            const address = document.getElementById('chk-address').value.trim();
+            const payMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'UPI / GPay';
+
+            const subtotal = cart.reduce((acc, i) => acc + i.subtotal, 0);
+            const gst = cart.reduce((acc, i) => acc + i.gst, 0);
+            const total = subtotal + gst;
+            const summary = cart.map(i => `${i.name} (${i.size} × ${i.totalUnits})`).join(', ');
+
+            const newOrder = {
+                id: 'LP-2026-' + Math.floor(100 + Math.random() * 899),
+                customer: name,
+                phone,
+                company,
+                gstin,
+                address,
+                summary,
+                items: JSON.parse(JSON.stringify(cart)),
+                subtotal,
+                gst,
+                gstApplied: storeSettings.gstEnabled,
+                total,
+                paymentMethod: payMethod,
+                status: 'Confirmed',
+                date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+            };
+
+            if (storeSettings.razorpayKey && window.Razorpay) {
+                const options = {
+                    key: storeSettings.razorpayKey,
+                    amount: total * 100,
+                    currency: 'INR',
+                    name: 'LP Packaging',
+                    description: 'Wholesale Packaging Order ' + newOrder.id,
+                    handler: function (response) {
+                        newOrder.paymentMethod = `Razorpay (${response.razorpay_payment_id})`;
+                        finalizeOrderRecord(newOrder);
+                    },
+                    prefill: { name, contact: phone },
+                    theme: { color: '#0F4C81' }
+                };
+                const rzp = new window.Razorpay(options);
+                rzp.open();
+            } else {
+                finalizeOrderRecord(newOrder);
+            }
+        }
+
+        // 11. ADMIN PANEL LOGIC
+        function switchAdminTab(tab) {
+            ['products', 'orders', 'settings'].forEach(t => {
+                document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-admin-${t}`);
+                btn.className = (t === tab)
+                    ? "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-brand-primary shadow-2xs transition"
+                    : "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+            });
+        }
+
+        function updateAdminImagePreview(slot, url) {
+            const preview = document.getElementById(`admin-live-img-preview-${slot}`);
+            if (!preview) return;
+            preview.src = (url && url.trim()) ? url.trim() : 'https://placehold.co/600x600/F0F9FF/0F4C81?text=Cover+Photo';
+        }
+
+        function clearAdminImageSlot(slot) {
+            const inp = document.getElementById(`admin-prod-img-${slot}`);
+            if (inp) inp.value = '';
+            updateAdminImagePreview(slot, '');
+        }
+
+        function handleAdminImageUpload(event, slot) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById(`admin-prod-img-${slot}`).value = e.target.result;
+                updateAdminImagePreview(slot, e.target.result);
+                showToast('Cover photo uploaded!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleVariantPhotoUpload(event, slot) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const card = event.target.closest('.variant-card');
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const urlInput = card.querySelector(`.variant-img-input-${slot}`);
+                const previewImg = card.querySelector(`.variant-img-preview-${slot}`);
+                if (urlInput) urlInput.value = e.target.result;
+                if (previewImg) previewImg.src = e.target.result;
+                showToast(`Size Photo ${slot} uploaded!`, 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function syncVariantPhotoPreview(inputEl, slot) {
+            const card = inputEl.closest('.variant-card');
+            const previewImg = card.querySelector(`.variant-img-preview-${slot}`);
+            if (!previewImg) return;
+            const val = inputEl.value.trim();
+            previewImg.src = val || `https://placehold.co/300x300/F8FAFC/94A3B8?text=Photo+${slot}`;
+        }
+
+        function handleAdminCategoryAutoFill(cat) {
+            const map = {
+                'Courier Bags': { hsn: '3923', gst: '18', unit: 'piece' },
+                'Corrugated Boxes': { hsn: '4819', gst: '12', unit: 'piece' },
+                'BOPP Tapes': { hsn: '3919', gst: '18', unit: 'roll' },
+                'Bubble Wrap': { hsn: '3920', gst: '18', unit: 'roll' },
+                'Shipping Labels': { hsn: '4821', gst: '18', unit: 'roll' },
+                'Garment Covers': { hsn: '3923', gst: '18', unit: 'piece' }
+            };
+            const cfg = map[cat];
+            if (cfg) {
+                document.getElementById('admin-prod-hsn').value = cfg.hsn;
+                document.getElementById('admin-prod-gst').value = cfg.gst;
+                document.getElementById('admin-prod-unit').value = cfg.unit;
+            }
+        }
+
+        function handleAdminUnitTypeChange(unitType) {
+            document.querySelectorAll('#admin-variants-container .slab-row').forEach(row => {
+                const qtyInput = row.querySelector('.slab-qty-input');
+                const labelInput = row.querySelector('.slab-label-input');
+                const q = parseInt(qtyInput.value, 10);
+                if (!isNaN(q) && q > 0) {
+                    labelInput.value = `${q.toLocaleString('en-IN')} ${unitType === 'roll' ? (q === 1 ? 'Roll' : 'Rolls') : 'Pcs'}`;
+                }
+            });
+        }
+
+        function addAdminVariantCard(sizeVal = '', slabsList = null, variantImages = []) {
+            const container = document.getElementById('admin-variants-container');
+            const unitType = document.getElementById('admin-prod-unit')?.value || 'piece';
+            const defaultSlabs = slabsList || (unitType === 'roll'
+                ? [{ qty: 6, label: '6 Rolls', unitPrice: '28.00' }, { qty: 36, label: '36 Rolls', unitPrice: '25.00' }]
+                : [{ qty: 100, label: '100 Pcs', unitPrice: '1.50' }, { qty: 500, label: '500 Pcs', unitPrice: '1.35' }]);
+
+            const img1 = variantImages[0] || '';
+            const img2 = variantImages[1] || '';
+            const img3 = variantImages[2] || '';
+
+            const card = document.createElement('div');
+            card.className = 'bg-white p-3 rounded-xl border border-slate-300 shadow-2xs space-y-2.5 variant-card';
+            card.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <div class="flex-1">
+                        <label class="block text-[10px] font-extrabold uppercase text-brand-primary mb-0.5">Size Name / Measurement *</label>
+                        <input type="text" required placeholder="e.g., 6x8 inch" value="${sizeVal}" class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-slate-300 rounded-lg text-xs font-extrabold text-slate-900 variant-size-input">
+                    </div>
+                    <button type="button" onclick="this.closest('.variant-card').remove()" class="mt-4 px-2 py-1.5 text-slate-400 hover:text-rose-600 rounded-lg text-xs font-bold">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- INDIVIDUAL PHOTOS FOR THIS SIZE -->
+                <div class="bg-sky-50/40 p-2.5 rounded-lg border border-sky-100 space-y-1.5">
+                    <div class="text-[10px] font-extrabold uppercase text-brand-primary">Photos for this Size (Measurement / Front / Pack)</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        ${[1, 2, 3].map(slot => {
+                            const val = slot === 1 ? img1 : (slot === 2 ? img2 : img3);
+                            const prev = val || `https://placehold.co/300x300/F8FAFC/94A3B8?text=Photo+${slot}`;
+                            return `
+                                <div class="bg-white p-1.5 rounded-lg border border-slate-200 space-y-1">
+                                    <div class="aspect-square rounded overflow-hidden bg-slate-100">
+                                        <img src="${prev}" class="w-full h-full object-cover variant-img-preview-${slot}">
+                                    </div>
+                                    <label class="block w-full py-0.5 px-1 bg-sky-50 hover:bg-brand-primary text-brand-primary hover:text-white rounded text-[9px] font-extrabold text-center cursor-pointer transition">
+                                        Upload ${slot}
+                                        <input type="file" accept="image/*" onchange="handleVariantPhotoUpload(event, ${slot})" class="hidden">
+                                    </label>
+                                    <input type="text" value="${val}" oninput="syncVariantPhotoPreview(this, ${slot})" placeholder="URL ${slot}" class="w-full px-1.5 py-0.5 border border-slate-200 rounded text-[9px] variant-img-input-${slot}">
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase text-slate-600">Quantity & Direct Rate (₹)</span>
+                        <button type="button" onclick="addSlabRowToVariant(this)" class="px-2 py-0.5 bg-white border border-brand-red/30 text-brand-red hover:bg-red-50 rounded text-[11px] font-bold">+ Add Qty Slab</button>
+                    </div>
+                    <div class="variant-slabs-list space-y-1.5"></div>
+                </div>
+            `;
+            container.appendChild(card);
+            const slabsListEl = card.querySelector('.variant-slabs-list');
+            defaultSlabs.forEach(s => appendSlabRowElement(slabsListEl, s.qty, s.label, s.unitPrice));
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function addSlabRowToVariant(btn) {
+            appendSlabRowElement(btn.closest('.variant-card').querySelector('.variant-slabs-list'), '', '', '');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function appendSlabRowElement(listEl, qtyVal = '', labelVal = '', priceVal = '') {
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-12 gap-1.5 items-center slab-row';
+            row.innerHTML = `
+                <input type="number" min="1" required placeholder="Qty" value="${qtyVal}" oninput="autoFillSlabLabel(this)" class="col-span-4 px-2 py-1 bg-white border border-slate-300 rounded text-xs font-bold slab-qty-input">
+                <input type="text" required placeholder="Label" value="${labelVal}" class="col-span-4 px-2 py-1 bg-white border border-slate-300 rounded text-xs slab-label-input">
+                <div class="col-span-3 relative">
+                    <span class="absolute left-1.5 top-1 text-[11px] text-slate-400 font-bold">₹</span>
+                    <input type="number" step="0.01" min="0.01" required placeholder="Rate" value="${priceVal}" class="w-full pl-4 pr-1 py-1 bg-white border border-slate-300 rounded text-xs font-extrabold text-brand-red slab-price-input">
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-slate-400 hover:text-rose-600 flex justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            `;
+            listEl.appendChild(row);
+        }
+
+        function autoFillSlabLabel(qtyInput) {
+            const row = qtyInput.closest('.slab-row');
+            const labelInput = row.querySelector('.slab-label-input');
+            const unitType = document.getElementById('admin-prod-unit').value;
+            const q = parseInt(qtyInput.value, 10);
+            if (!isNaN(q) && q > 0) {
+                labelInput.value = `${q.toLocaleString('en-IN')} ${unitType === 'roll' ? (q === 1 ? 'Roll' : 'Rolls') : 'Pcs'}`;
+            }
+        }
+
+        function resetAdminForm() {
+            const editIdEl = document.getElementById('edit-prod-id');
+            if (editIdEl) editIdEl.value = '';
+            const formEl = document.getElementById('admin-product-form');
+            if (formEl) formEl.reset();
+            const hsnEl = document.getElementById('admin-prod-hsn');
+            if (hsnEl) hsnEl.value = '3923';
+            const gstEl = document.getElementById('admin-prod-gst');
+            if (gstEl) gstEl.value = '18';
+            clearAdminImageSlot(1);
+            const headingEl = document.getElementById('admin-form-heading');
+            if (headingEl) headingEl.innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-brand-primary"></i><span>Add New Product</span>`;
+            const submitTextEl = document.getElementById('admin-submit-btn-text');
+            if (submitTextEl) submitTextEl.innerText = 'Save & Publish to Storefront';
+            const cancelBtnEl = document.getElementById('admin-cancel-edit-btn');
+            if (cancelBtnEl) cancelBtnEl.classList.add('hidden');
+            const variantsContainer = document.getElementById('admin-variants-container');
+            if (variantsContainer) {
+                variantsContainer.innerHTML = '';
+                addAdminVariantCard('6x8 inch', [{ qty: 100, label: '100 Pcs', unitPrice: '1.40' }, { qty: 500, label: '500 Pcs', unitPrice: '1.25' }], []);
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function handleSaveProduct(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-prod-id').value;
+            const name = document.getElementById('admin-prod-name').value.trim();
+            const category = document.getElementById('admin-prod-cat').value;
+            const hsn = document.getElementById('admin-prod-hsn').value.trim() || '3923';
+            const gstRate = parseFloat(document.getElementById('admin-prod-gst').value) || 18;
+            const unitType = document.getElementById('admin-prod-unit').value;
+            const badge = document.getElementById('admin-prod-badge').value.trim() || 'Wholesale';
+            const spec = document.getElementById('admin-prod-spec').value.trim();
+            const shortDesc = document.getElementById('admin-prod-desc').value.trim() || spec;
+
+            const coverImg = document.getElementById('admin-prod-img-1').value.trim();
+            const fallbackImg = `https://placehold.co/600x600/F0F9FF/0F4C81?text=${encodeURIComponent(name.slice(0, 22))}`;
+
+            const variants = [];
+            document.querySelectorAll('#admin-variants-container .variant-card').forEach(card => {
+                const sizeVal = card.querySelector('.variant-size-input').value.trim();
+                if (!sizeVal) return;
+
+                const vImg1 = card.querySelector('.variant-img-input-1')?.value.trim() || '';
+                const vImg2 = card.querySelector('.variant-img-input-2')?.value.trim() || '';
+                const vImg3 = card.querySelector('.variant-img-input-3')?.value.trim() || '';
+                const sizeFallback = `https://placehold.co/600x600/F0F9FF/0F4C81?text=${encodeURIComponent(sizeVal)}`;
+                const variantImages = [vImg1, vImg2, vImg3].filter(Boolean);
+                if (variantImages.length === 0) variantImages.push(coverImg || sizeFallback);
+
+                const slabs = [];
+                card.querySelectorAll('.slab-row').forEach(row => {
+                    const qty = parseInt(row.querySelector('.slab-qty-input').value, 10);
+                    const label = row.querySelector('.slab-label-input').value.trim();
+                    const unitPrice = parseFloat(row.querySelector('.slab-price-input').value);
+                    if (!isNaN(qty) && qty > 0 && !isNaN(unitPrice) && unitPrice > 0) {
+                        slabs.push({ qty, label: label || `${qty} Pcs`, unitPrice });
+                    }
+                });
+                slabs.sort((a, b) => a.qty - b.qty);
+                if (slabs.length > 0) variants.push({ size: sizeVal, basePrice: slabs[0].unitPrice, images: variantImages, slabs });
+            });
+
+            if (variants.length === 0) {
+                showToast('Please add at least one size and price slab!', 'info');
+                return;
+            }
+
+            const firstVariantImg = (variants[0].images && variants[0].images[0]) ? variants[0].images[0] : '';
+            const images = [coverImg || firstVariantImg || fallbackImg];
+
+            if (editId) {
+                const idx = products.findIndex(p => p.id === editId);
+                if (idx !== -1) products[idx] = { ...products[idx], name, category, hsn, gstRate, unitType, badge, spec, shortDesc, fullDesc: shortDesc, images, variants };
+                showToast('Product updated!', 'success');
+            } else {
+                products.unshift({
+                    id: 'p' + Date.now(),
+                    sku: 'LP-' + Math.floor(1000 + Math.random() * 9000),
+                    hsn, gstRate, name, category, unitType, spec, badge, shortDesc, fullDesc: shortDesc, variants,
+                    specsTable: [{ label: 'Category', value: category }, { label: 'Specification', value: spec }, { label: 'HSN Code', value: hsn }],
+                    images
+                });
+                showToast('New product published!', 'success');
+            }
+
+            resetAdminForm();
+            renderProducts();
+            renderAdminProducts();
+            persistProductionState();
+        }
+
+        function editAdminProduct(prodId) {
+            const p = products.find(x => x.id === prodId);
+            if (!p) return;
+            document.getElementById('edit-prod-id').value = p.id;
+            document.getElementById('admin-prod-name').value = p.name;
+            document.getElementById('admin-prod-cat').value = p.category;
+            document.getElementById('admin-prod-hsn').value = p.hsn || '3923';
+            document.getElementById('admin-prod-gst').value = String(p.gstRate !== undefined ? p.gstRate : 18);
+            document.getElementById('admin-prod-unit').value = p.unitType || 'piece';
+            document.getElementById('admin-prod-badge').value = p.badge || '';
+            document.getElementById('admin-prod-spec').value = p.spec || '';
+            document.getElementById('admin-prod-desc').value = p.shortDesc || '';
+
+            const coverUrl = (p.images && p.images[0]) ? p.images[0] : '';
+            document.getElementById('admin-prod-img-1').value = coverUrl;
+            updateAdminImagePreview(1, coverUrl);
+
+            const container = document.getElementById('admin-variants-container');
+            container.innerHTML = '';
+            (p.variants || []).forEach(v => addAdminVariantCard(v.size, v.slabs, v.images || []));
+
+            document.getElementById('admin-form-heading').innerHTML = `<span>Edit Product: ${p.name}</span>`;
+            document.getElementById('admin-submit-btn-text').innerText = 'Update Product';
+            document.getElementById('admin-cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('admin-product-form').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function deleteAdminProduct(prodId) {
+            products = products.filter(p => p.id !== prodId);
+            renderProducts();
+            renderAdminProducts();
+            persistProductionState();
+            showToast('Product deleted.', 'info');
+        }
+
+        function renderAdminProducts() {
+            const list = document.getElementById('admin-products-list');
+            const totalStat = document.getElementById('admin-stat-products');
+            if (totalStat) totalStat.innerText = products.length;
+            if (!list) return;
+
+            const searchVal = (document.getElementById('admin-catalog-search')?.value || '').toLowerCase().trim();
+            const catVal = document.getElementById('admin-catalog-filter')?.value || 'ALL';
+
+            let filtered = products;
+            if (catVal !== 'ALL') filtered = filtered.filter(p => p.category === catVal);
+            if (searchVal) filtered = filtered.filter(p => p.name.toLowerCase().includes(searchVal) || (p.hsn && p.hsn.includes(searchVal)));
+
+            list.innerHTML = filtered.map(p => `
+                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <img src="${p.images[0]}" class="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0">
+                        <div>
+                            <div class="text-[10px] font-extrabold uppercase text-brand-primary">${p.category} • HSN ${p.hsn} • GST ${p.gstRate}%</div>
+                            <div class="font-bold text-sm text-slate-900">${p.name}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${p.variants.map(v => v.size).join(', ')}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="editAdminProduct('${p.id}')" class="px-3 py-1.5 bg-sky-50 hover:bg-brand-primary text-brand-primary hover:text-white rounded-lg text-xs font-bold transition">Edit</button>
+                        <button onclick="deleteAdminProduct('${p.id}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-lg text-xs font-bold transition">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            const ord = orders.find(o => o.id === orderId);
+            if (!ord) return;
+            ord.status = newStatus;
+            renderAdminOrders();
+            persistProductionState();
+            showToast(`Order ${orderId} marked as ${newStatus}!`, 'success');
+        }
+
+        function renderAdminOrders() {
+            const container = document.getElementById('admin-orders-list');
+            const countStat = document.getElementById('admin-stat-orders');
+            const revStat = document.getElementById('admin-stat-revenue');
+            if (countStat) countStat.innerText = orders.length;
+            if (revStat) revStat.innerText = `₹${orders.reduce((s, o) => s + (Number(o.total) || 0), 0).toLocaleString('en-IN')}`;
+            if (!container) return;
+
+            container.innerHTML = orders.map(o => `
+                <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="text-xs font-extrabold text-brand-primary">${o.id} • <span class="text-teal-700">${o.status}</span> • <span class="text-slate-400 font-normal">${o.date}</span></div>
+                        <div class="text-xs font-bold text-slate-900">${o.customer} (${o.phone})</div>
+                        <div class="text-[11px] text-slate-600">${o.summary}</div>
+                        <div class="text-xs font-extrabold text-slate-900">Total: ₹${Number(o.total).toLocaleString('en-IN')}</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="updateOrderStatus('${o.id}', 'Packed')" class="px-2.5 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-xs font-bold">Packed</button>
+                        <button onclick="updateOrderStatus('${o.id}', 'Dispatched')" class="px-2.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-teal-800 text-xs font-bold">Dispatched</button>
+                        <button onclick="openInvoiceModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold">Receipt</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 12. MODALS & TOAST
+        function openAdminLoginModal() {
+            document.getElementById('admin-login-modal').classList.remove('hidden');
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('admin-login-error').classList.add('hidden');
+        }
+        function closeAdminLoginModal() { document.getElementById('admin-login-modal').classList.add('hidden'); }
+        function handleAdminLoginSubmit(e) {
+            e.preventDefault();
+            if (document.getElementById('admin-pin-input').value.trim() === (storeSettings.adminPin || '1234')) {
+                isAdminAuthenticated = true;
+                closeAdminLoginModal();
+                switchAppMode('admin');
+                showToast('Admin Portal unlocked!', 'success');
+            } else {
+                document.getElementById('admin-login-error').classList.remove('hidden');
+            }
+        }
+        function logoutAdmin() { isAdminAuthenticated = false; switchAppMode('store'); showToast('Admin locked.', 'info'); }
+
+        function openTrackOrderModal() { document.getElementById('track-order-modal').classList.remove('hidden'); renderTrackOrdersList(orders); }
+        function closeTrackOrderModal() { document.getElementById('track-order-modal').classList.add('hidden'); }
+        function handleTrackOrderSearch() {
+            const q = document.getElementById('track-order-input').value.toLowerCase().trim();
+            renderTrackOrdersList(!q ? orders : orders.filter(o => o.id.toLowerCase().includes(q) || o.phone.toLowerCase().includes(q)));
+        }
+        function renderTrackOrdersList(listData) {
+            const container = document.getElementById('track-order-results');
+            if (!container) return;
+            container.innerHTML = listData.length === 0
+                ? `<div class="p-6 text-center text-xs text-slate-500">No orders matched.</div>`
+                : listData.map(o => `
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-extrabold text-brand-primary">${o.id} • <span class="text-teal-700">${o.status}</span></div>
+                            <div class="text-xs font-bold text-slate-900 mt-0.5">${o.customer} (${o.date})</div>
+                            <div class="text-[11px] text-slate-600 line-clamp-1">${o.summary}</div>
+                        </div>
+                        <button onclick="closeTrackOrderModal(); openInvoiceModal('${o.id}')" class="px-3 py-1.5 bg-brand-primary text-white rounded-lg text-xs font-bold shrink-0">Receipt</button>
+                    </div>
+                `).join('');
+        }
+
+        function openInvoiceModal(orderId) {
+            const o = orders.find(x => x.id === orderId);
+            if (!o) return;
+            const waMsg = encodeURIComponent(`Hi LP Packaging! My Order ID is ${o.id}.\nCustomer: ${o.customer}\nItems: ${o.summary}\nTotal: ₹${o.total}`);
+            document.getElementById('invoice-whatsapp-share').href = `https://wa.me/919344048139?text=${waMsg}`;
+            document.getElementById('invoice-printable-body').innerHTML = `
+                <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+                    <div>
+                        <div class="text-xl font-black"><span class="text-brand-red">LP</span> <span class="text-brand-primary">Packaging</span></div>
+                        <div class="text-xs text-slate-500 mt-0.5">No. 14, Villianur Main Road, Puducherry - 605110</div>
+                        ${o.gstApplied ? `<div class="text-xs font-bold text-slate-700 mt-0.5">GSTIN: ${storeSettings.gstin}</div>` : ''}
+                    </div>
+                    <div class="text-right">
+                        <span class="px-2.5 py-1 rounded bg-sky-50 text-brand-primary font-extrabold text-xs">${o.gstApplied ? 'TAX INVOICE' : 'WHOLESALE RECEIPT'}</span>
+                        <div class="text-xs font-bold text-slate-900 mt-2">Order: ${o.id}</div>
+                        <div class="text-xs text-slate-500">Date: ${o.date}</div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1">
+                    <div class="font-bold text-slate-900">Billed To: ${o.customer}</div>
+                    <div class="text-slate-600">${o.address} • Phone: ${o.phone}</div>
+                </div>
+                <table class="w-full text-xs border border-slate-200 rounded-xl overflow-hidden">
+                    <thead class="bg-slate-100 text-slate-700 font-bold">
+                        <tr><th class="p-2 text-left">Item</th><th class="p-2 text-right">Qty</th><th class="p-2 text-right">Rate</th><th class="p-2 text-right">Amount</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        ${(o.items || []).map(it => `<tr><td class="p-2 font-semibold">${it.name} (${it.size})</td><td class="p-2 text-right">${it.totalUnits}</td><td class="p-2 text-right">₹${Number(it.unitPrice).toFixed(2)}</td><td class="p-2 text-right font-bold">₹${Number(it.subtotal).toLocaleString('en-IN')}</td></tr>`).join('')}
+                    </tbody>
+                </table>
+                <div class="text-right text-sm font-black text-brand-primary">Grand Total: ₹${o.total.toLocaleString('en-IN')}</div>
+            `;
+            document.getElementById('invoice-modal').classList.remove('hidden');
+        }
+        function closeInvoiceModal() { document.getElementById('invoice-modal').classList.add('hidden'); }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-xl shadow-lg border text-xs font-bold flex items-center gap-2 ${type === 'success' ? 'bg-slate-900 text-white border-slate-700' : 'bg-brand-primary text-white border-brand-primaryDark'}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // 13. INITIALIZE APP
+        window.onload = function () {
+            loadInitialState();
+            syncSettingsInputs();
+            applyGstUiState();
+            renderHeroBanners();
+            startHeroBannerAutoScroll();
+            renderHorizontalNav();
+            renderCategories();
+            renderProducts();
+            renderAdminProducts();
+            renderAdminBanners();
+            renderAdminOrders();
+            updateCartUI();
+            resetAdminForm();
+            if (window.lucide) lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
