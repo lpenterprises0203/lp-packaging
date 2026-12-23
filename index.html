@@ -143,8 +143,8 @@
                     <div><div class="text-xs font-extrabold text-slate-900">Same-Day Dispatch</div><div class="text-[11px] text-slate-500">Orders before 4 PM</div></div>
                 </div>
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-red-50 text-brand-red flex items-center justify-center shrink-0"><i data-lucide="lock" class="w-5 h-5"></i></div>
-                    <div><div class="text-xs font-extrabold text-slate-900">Safe Payments</div><div class="text-[11px] text-slate-500">UPI, Cards & NetBanking</div></div>
+                    <div class="w-9 h-9 rounded-xl bg-red-50 text-brand-red flex items-center justify-center shrink-0"><i data-lucide="truck" class="w-5 h-5"></i></div>
+                    <div><div class="text-xs font-extrabold text-slate-900">ST Courier Shipping</div><div class="text-[11px] text-slate-500">Auto weight-based rate</div></div>
                 </div>
             </section>
 
@@ -228,6 +228,7 @@
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-extrabold uppercase tracking-wider text-slate-800">1. Select Size / Variant</label>
+                            <span id="pdp-unit-weight-pill" class="text-[11px] font-bold text-slate-500">Unit Weight: 0g</span>
                         </div>
                         <div id="pdp-size-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
                     </div>
@@ -260,6 +261,10 @@
                             <span id="pdp-calc-formula">₹0.00 × 100 Pcs</span>
                             <span id="pdp-calc-subtotal" class="font-bold text-slate-900">₹0</span>
                         </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span>Estimated Shipment Weight</span>
+                            <span id="pdp-calc-weight" class="font-bold text-slate-800">0.60 kg (1 kg slab)</span>
+                        </div>
                         <div id="pdp-calc-discount-row" class="hidden flex justify-between text-teal-700 font-bold">
                             <span>Bulk Pack Savings</span>
                             <span id="pdp-calc-discount">- ₹0</span>
@@ -269,7 +274,7 @@
                             <span id="pdp-calc-gst" class="font-bold text-slate-900">₹0</span>
                         </div>
                         <div class="flex justify-between items-center pt-2 border-t border-sky-200">
-                            <span class="text-sm font-extrabold text-slate-900">Total Payable</span>
+                            <span class="text-sm font-extrabold text-slate-900">Product Total <span class="text-[10px] font-medium text-slate-500">(+ State Courier at Checkout)</span></span>
                             <span id="pdp-calc-grand-total" class="text-xl font-black text-brand-red">₹0</span>
                         </div>
                     </div>
@@ -334,12 +339,13 @@
         <!-- ADMIN HEADER & QUICK STATS -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
             <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded bg-brand-red text-white text-[10px] font-extrabold uppercase">Owner Control Panel</span>
                     <span id="admin-gst-status-pill" class="px-3 py-1 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-100 text-slate-600">GST: OFF</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">Unlimited Storage + ST Courier Weight Shipping</span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">LP Packaging — Store & Catalog Manager</h1>
-                <p class="text-xs text-slate-500">Manage products, size-wise quantity direct prices, individual size photos, offer banners & orders.</p>
+                <p class="text-xs text-slate-500">Enter unit weights (grams) per size and configure State-wise ₹/kg courier rates.</p>
             </div>
             <div class="grid grid-cols-3 gap-2.5 shrink-0">
                 <div class="p-3 rounded-xl bg-sky-50 border border-sky-100 text-center">
@@ -358,19 +364,19 @@
         </div>
 
         <!-- ADMIN NAVIGATION TABS -->
-        <div class="bg-slate-200/80 p-1 rounded-xl flex items-center gap-1 max-w-xl">
+        <div class="bg-slate-200/80 p-1 rounded-xl flex items-center gap-1 max-w-2xl">
             <button id="tab-admin-products" onclick="switchAdminTab('products')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-brand-primary shadow-2xs transition">
-                Products & Slab Pricing
+                Products & Weights
             </button>
             <button id="tab-admin-orders" onclick="switchAdminTab('orders')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
                 Customer Orders
             </button>
             <button id="tab-admin-settings" onclick="switchAdminTab('settings')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
-                Banners, GST & Backup
+                Shipping Rates, Banners & GST
             </button>
         </div>
 
-        <!-- TAB 1: PRODUCTS & SIZE-WISE DIRECT PRICE SLABS -->
+        <!-- TAB 1: PRODUCTS, WEIGHTS & SIZE-WISE DIRECT PRICE SLABS -->
         <div id="admin-panel-products" class="grid lg:grid-cols-12 gap-6 items-start">
             <!-- LEFT: ADD / EDIT PRODUCT FORM -->
             <form id="admin-product-form" onsubmit="handleSaveProduct(event)" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4 shadow-2xs">
@@ -439,7 +445,7 @@
                 <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-slate-800">Catalog Card Cover Photo (Main Thumbnail)</span>
-                        <span class="text-[10px] font-semibold text-slate-500">Each size below has its own 3 photos</span>
+                        <span class="text-[10px] font-semibold text-slate-500">Auto-compressed</span>
                     </div>
                     <div class="flex items-center gap-3">
                         <div class="w-16 h-16 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0">
@@ -455,12 +461,12 @@
                     </div>
                 </div>
 
-                <!-- SIZE-WISE PHOTOS, QUANTITY & DIRECT PRICE SLABS -->
+                <!-- SIZE-WISE PHOTOS, UNIT WEIGHT (GRAMS), QUANTITY & DIRECT PRICE SLABS -->
                 <div class="bg-sky-50/50 p-3.5 rounded-2xl border border-sky-200 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <div class="text-xs font-extrabold text-slate-900">Sizes, Individual Size Photos & Quantity Pricing *</div>
-                            <div class="text-[11px] text-slate-500">Upload measurement & product photos separately for each size</div>
+                            <div class="text-xs font-extrabold text-slate-900">Sizes, 1-Pc Weight (g), Photos & Quantity Pricing *</div>
+                            <div class="text-[11px] text-slate-500">Enter exact 1-piece/1-roll weight in grams for auto shipping calculation</div>
                         </div>
                         <button type="button" onclick="addAdminVariantCard()" class="px-3 py-1.5 rounded-xl bg-brand-primary hover:bg-brand-primaryDark text-white text-xs font-extrabold flex items-center gap-1 shadow-2xs transition">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i> + Add Size
@@ -506,75 +512,89 @@
             <div id="admin-orders-list" class="divide-y divide-slate-200"></div>
         </div>
 
-        <!-- TAB 3: OFFER BANNERS, GST TOGGLE & SETTINGS -->
+        <!-- TAB 3: SHIPPING RATES (₹/KG BY STATE), BANNERS, GST & BACKUP -->
         <div id="admin-panel-settings" class="hidden grid lg:grid-cols-12 gap-6 items-start">
-            <!-- OFFER BANNERS MANAGER -->
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-2xs">
-                <div>
-                    <h3 class="font-extrabold text-base text-slate-900">Home Offer Banners (Auto-Scrolls Every 2.5s)</h3>
-                    <p class="text-xs text-slate-500">Upload festive/wholesale offer banners that auto-slide on the Home page.</p>
-                </div>
-                <form onsubmit="handleAddOfferBanner(event)" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                    <div class="grid sm:grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Offer Tag</label>
-                            <input id="banner-tag-input" type="text" placeholder="e.g., FESTIVE SALE" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Banner Headline *</label>
-                            <input id="banner-title-input" type="text" required placeholder="e.g., 20% Off on 5000+ Courier Bags" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
-                        </div>
-                        <div class="sm:col-span-2 flex flex-wrap items-center gap-2">
-                            <label class="px-3 py-2 rounded-lg bg-brand-primary text-white text-xs font-bold cursor-pointer shrink-0">
-                                Upload Banner Image
-                                <input type="file" accept="image/*" onchange="handleBannerImageUpload(event)" class="hidden">
-                            </label>
-                            <input id="banner-img-input" type="text" placeholder="Or paste banner image URL..." class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
-                        </div>
+            <!-- LEFT: STATE-WISE COURIER SHIPPING RATES (₹/KG) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+                            <i data-lucide="truck" class="w-5 h-5 text-brand-primary"></i>
+                            <span>State-Wise Shipping Charges (₹ / KG)</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Auto-detects State from customer Pincode & rounds weight UP to next full KG (e.g., 4.05 kg → 5 kg).</p>
                     </div>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-red text-white text-xs font-extrabold">+ Add Offer Banner</button>
-                </form>
-                <div id="admin-banners-list" class="grid sm:grid-cols-2 gap-3"></div>
+                    <button type="button" onclick="saveStateShippingRates()" class="px-3.5 py-2 rounded-xl bg-brand-red hover:bg-brand-redDark text-white text-xs font-extrabold shadow-2xs">
+                        Save Rates
+                    </button>
+                </div>
+                <input id="admin-state-search" type="text" oninput="renderAdminShippingRates()" placeholder="Search State / UT (e.g., Tamil Nadu, Puducherry, Kerala)..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                <div id="admin-shipping-rates-list" class="max-h-[480px] overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl"></div>
             </div>
 
-            <!-- GST, GATEWAY & DATA BACKUP SETTINGS -->
-            <div class="lg:col-span-5 space-y-4">
-                <form onsubmit="handleSaveStoreSettings(event)" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-2xs">
-                    <h3 class="font-extrabold text-base text-slate-900">GST Billing, Razorpay & Security</h3>
-                    <label class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-3 cursor-pointer">
+            <!-- RIGHT: BANNERS, GST, GATEWAY & BACKUP -->
+            <div class="lg:col-span-6 space-y-4">
+                <!-- OFFER BANNERS MANAGER -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
+                    <h3 class="font-extrabold text-sm text-slate-900">Home Offer Banners (Auto-Scrolls Every 2.5s)</h3>
+                    <form onsubmit="handleAddOfferBanner(event)" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div class="grid sm:grid-cols-2 gap-2">
+                            <input id="banner-tag-input" type="text" placeholder="Offer Tag (e.g., FESTIVE SALE)" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                            <input id="banner-title-input" type="text" required placeholder="Banner Headline *" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                            <div class="sm:col-span-2 flex items-center gap-2">
+                                <label class="px-3 py-2 rounded-lg bg-brand-primary text-white text-xs font-bold cursor-pointer shrink-0">
+                                    Upload Image
+                                    <input type="file" accept="image/*" onchange="handleBannerImageUpload(event)" class="hidden">
+                                </label>
+                                <input id="banner-img-input" type="text" placeholder="Or paste banner image URL..." class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                            </div>
+                        </div>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-brand-red text-white text-xs font-extrabold">+ Add Offer Banner</button>
+                    </form>
+                    <div id="admin-banners-list" class="grid sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- GST, GATEWAY & SECURITY -->
+                <form onsubmit="handleSaveStoreSettings(event)" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5 shadow-2xs">
+                    <h3 class="font-extrabold text-sm text-slate-900">GST Billing, Razorpay & Security</h3>
+                    <label class="p-3 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-3 cursor-pointer">
                         <div>
                             <div class="text-xs font-extrabold text-slate-900">Enable GST Calculation & Tax Invoice</div>
                             <div class="text-[11px] text-slate-600">Turn ON anytime to apply product-wise GST % across store & bills</div>
                         </div>
                         <input id="setting-gst-toggle" type="checkbox" onchange="toggleGstSetting(this.checked)" class="w-5 h-5 accent-brand-primary">
                     </label>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Company GSTIN</label>
-                        <input id="setting-company-gstin" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Company GSTIN</label>
+                            <input id="setting-company-gstin" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Owner Admin PIN</label>
+                            <input id="setting-admin-pin" type="text" minlength="4" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Razorpay Live Key ID</label>
+                            <input id="setting-razorpay-key" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Razorpay Live Key ID (For Online Payments)</label>
-                        <input id="setting-razorpay-key" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Owner Admin PIN (4+ digits)</label>
-                        <input id="setting-admin-pin" type="text" minlength="4" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold">
-                    </div>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-primary text-white text-xs font-extrabold">Save Settings</button>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-primary text-white text-xs font-extrabold">Save Store Settings</button>
                 </form>
 
                 <!-- DATA BACKUP & RESTORE -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
-                    <h4 class="font-extrabold text-sm text-slate-900">Catalog & Orders Backup</h4>
-                    <p class="text-[11px] text-slate-500">Download a backup file of all your products, size photos, prices & orders so you never lose data.</p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="exportStoreBackup()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
-                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Backup
-                        </button>
-                        <label class="py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-brand-primary border border-sky-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore File
-                            <input type="file" accept=".json" onchange="importStoreBackup(event)" class="hidden">
-                        </label>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5 shadow-2xs">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-extrabold text-xs text-slate-900">Catalog & Orders Backup</h4>
+                            <p class="text-[11px] text-slate-500">Export or restore your full database anytime</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="exportStoreBackup()" class="py-2 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold">Export</button>
+                            <label class="py-2 px-3 rounded-xl bg-sky-50 text-brand-primary border border-sky-200 text-xs font-bold cursor-pointer">
+                                Restore
+                                <input type="file" accept=".json" onchange="importStoreBackup(event)" class="hidden">
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -597,33 +617,39 @@
             <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
             <div id="cart-footer" class="hidden p-4 border-t border-slate-200 bg-slate-50 space-y-3">
                 <div class="space-y-1 text-xs">
-                    <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="cart-subtotal" class="font-bold text-slate-900">₹0</span></div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Total Shipment Weight</span>
+                        <span id="cart-total-weight" class="font-extrabold text-brand-primary">0.00 kg (1 KG Slab)</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600"><span>Items Subtotal</span><span id="cart-subtotal" class="font-bold text-slate-900">₹0</span></div>
                     <div id="cart-gst-row" class="hidden flex justify-between text-slate-600"><span>Total GST</span><span id="cart-gst" class="font-bold text-slate-900">₹0</span></div>
                     <div class="flex justify-between text-sm font-black text-slate-900 pt-1.5 border-t border-slate-200">
-                        <span>Grand Total</span><span id="cart-grand-total" class="text-brand-red">₹0</span>
+                        <span>Items Total <span class="text-[10px] font-medium text-slate-500">(+ State Courier)</span></span>
+                        <span id="cart-grand-total" class="text-brand-red">₹0</span>
                     </div>
                 </div>
                 <button onclick="openCheckoutModal()" class="w-full py-3 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-extrabold text-sm shadow-xs transition">
-                    Proceed to Checkout
+                    Proceed to Checkout & Shipping
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- CHECKOUT MODAL -->
+    <!-- CHECKOUT MODAL WITH PINCODE -> STATE AUTO-DETECT & WEIGHT SHIPPING -->
     <div id="checkout-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <form onsubmit="handlePlaceOrder(event)" class="w-full max-w-lg bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <form onsubmit="handlePlaceOrder(event)" class="w-full max-w-lg bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="font-black text-lg text-slate-900">Complete Wholesale Order</h3>
                 <button type="button" onclick="closeCheckoutModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
+
             <div class="grid sm:grid-cols-2 gap-3 text-xs">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Full Name *</label>
                     <input id="chk-name" type="text" required placeholder="Your Name" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">WhatsApp / Phone *</label>
+                    <label class="block font-bold text-slate-700 mb-1">WhatsApp Mobile Number *</label>
                     <input id="chk-phone" type="tel" required placeholder="+91 98765 43210" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
                 </div>
                 <div>
@@ -634,11 +660,47 @@
                     <label class="block font-bold text-slate-700 mb-1">Customer GSTIN</label>
                     <input id="chk-gstin" type="text" placeholder="For GST Input Credit" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
                 </div>
+
+                <!-- PINCODE & AUTO-FETCHED STATE -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Delivery Pincode (6-Digit) *</label>
+                    <input id="chk-pincode" type="text" maxlength="6" pattern="[0-9]{6}" required oninput="handleCheckoutPincodeInput(this.value)" placeholder="e.g., 605110 or 600001" class="w-full px-3 py-2 border border-slate-300 focus:border-brand-primary rounded-xl font-bold">
+                    <div id="chk-pincode-hint" class="text-[10px] font-semibold text-brand-primary mt-0.5">Enter 6-digit pincode to auto-select State</div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Delivery State / UT *</label>
+                    <select id="chk-state" onchange="recalculateCheckoutTotals()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold bg-white"></select>
+                </div>
+
                 <div class="sm:col-span-2">
-                    <label class="block font-bold text-slate-700 mb-1">Delivery Address & Pincode *</label>
-                    <textarea id="chk-address" rows="2" required placeholder="Full shipping address..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+                    <label class="block font-bold text-slate-700 mb-1">Full Delivery Address (Door No, Street, City) *</label>
+                    <textarea id="chk-address" rows="2" required placeholder="House/Shop No, Street, Area, City..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
                 </div>
             </div>
+
+            <!-- WEIGHT & SHIPPING BREAKDOWN BOX -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+                <div class="flex justify-between text-slate-600">
+                    <span>Items Subtotal</span>
+                    <span id="chk-items-subtotal" class="font-bold text-slate-900">₹0</span>
+                </div>
+                <div id="chk-gst-row" class="hidden flex justify-between text-slate-600">
+                    <span>GST Amount</span>
+                    <span id="chk-gst-amount" class="font-bold text-slate-900">₹0</span>
+                </div>
+                <div class="flex justify-between items-center text-slate-700">
+                    <div>
+                        <span class="font-bold">ST Courier Shipping</span>
+                        <div id="chk-shipping-formula" class="text-[10px] font-semibold text-slate-500">Exact: 0.00 kg → Charged: 1 KG × ₹40/kg</div>
+                    </div>
+                    <span id="chk-shipping-charge" class="font-extrabold text-brand-primary">₹40</span>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                    <span class="text-sm font-black text-slate-900">Total Payable Amount</span>
+                    <span id="checkout-total-display" class="text-xl font-black text-brand-red">₹0</span>
+                </div>
+            </div>
+
             <div class="space-y-2">
                 <label class="block text-xs font-bold text-slate-700">Payment Method</label>
                 <div class="grid grid-cols-2 gap-2 text-xs font-bold">
@@ -650,10 +712,7 @@
                     </label>
                 </div>
             </div>
-            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">Payable Amount</span>
-                <span id="checkout-total-display" class="text-xl font-black text-brand-red">₹0</span>
-            </div>
+
             <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-extrabold text-sm shadow-sm transition">
                 Confirm & Place Order
             </button>
@@ -667,7 +726,7 @@
                 <h3 class="font-black text-base text-slate-900">Owner Admin Login</h3>
                 <button type="button" onclick="closeAdminLoginModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <p class="text-xs text-slate-500">Enter your Owner PIN to manage catalog, prices, banners & orders (Default PIN: <span class="font-bold text-slate-800">1234</span>).</p>
+            <p class="text-xs text-slate-500">Enter your Owner PIN to manage catalog, shipping rates & orders (Default PIN: <span class="font-bold text-slate-800">1234</span>).</p>
             <div>
                 <input id="admin-pin-input" type="password" required placeholder="Enter Owner PIN" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-center font-black tracking-widest text-base">
                 <p id="admin-login-error" class="hidden text-xs font-bold text-rose-600 mt-1.5">Incorrect PIN. Try 1234.</p>
@@ -736,7 +795,94 @@
     </footer>
 
     <script>
-        // 1. CATEGORIES DATA
+        // 1. ALL INDIAN STATES & UTs WITH DEFAULT PER-KG COURIER RATES
+        const defaultStateShippingRates = {
+            'Tamil Nadu': 40,
+            'Puducherry': 40,
+            'Kerala': 55,
+            'Karnataka': 55,
+            'Andhra Pradesh': 55,
+            'Telangana': 60,
+            'Maharashtra': 75,
+            'Goa': 70,
+            'Gujarat': 80,
+            'Madhya Pradesh': 80,
+            'Chhattisgarh': 80,
+            'Odisha': 80,
+            'West Bengal': 85,
+            'Delhi': 85,
+            'Haryana': 85,
+            'Uttar Pradesh': 85,
+            'Rajasthan': 85,
+            'Punjab': 90,
+            'Uttarakhand': 90,
+            'Himachal Pradesh': 95,
+            'Jammu & Kashmir': 110,
+            'Ladakh': 120,
+            'Bihar': 90,
+            'Jharkhand': 90,
+            'Assam': 110,
+            'Arunachal Pradesh': 120,
+            'Manipur': 120,
+            'Meghalaya': 120,
+            'Mizoram': 120,
+            'Nagaland': 120,
+            'Sikkim': 115,
+            'Tripura': 120,
+            'Chandigarh': 90,
+            'Dadra & Nagar Haveli and Daman & Diu': 80,
+            'Andaman & Nicobar Islands': 140,
+            'Lakshadweep': 140
+        };
+
+        // AUTO-FETCH STATE FROM 6-DIGIT INDIAN PINCODE PREFIXES
+        function detectStateFromIndianPincode(pinStr) {
+            const clean = (pinStr || '').replace(/\D/g, '');
+            if (clean.length < 3) return null;
+            const p2 = parseInt(clean.slice(0, 2), 10);
+            const p3 = parseInt(clean.slice(0, 3), 10);
+
+            // Specific 3-digit Union Territory & enclave prefixes first
+            if ([605, 607, 609, 533].includes(p3) && (clean.startsWith('605') || clean.startsWith('6096') || clean.startsWith('533464') || clean.startsWith('673310'))) return 'Puducherry';
+            if (p3 === 403) return 'Goa';
+            if (p3 === 160) return 'Chandigarh';
+            if (p3 === 744) return 'Andaman & Nicobar Islands';
+            if (p3 === 682 && clean.startsWith('68255')) return 'Lakshadweep';
+            if ([396, 362].includes(p3) && (clean.startsWith('396210') || clean.startsWith('396230') || clean.startsWith('362520'))) return 'Dadra & Nagar Haveli and Daman & Diu';
+            if (p3 === 737) return 'Sikkim';
+            if (p3 >= 790 && p3 <= 792) return 'Arunachal Pradesh';
+            if (p3 >= 793 && p3 <= 794) return 'Meghalaya';
+            if (p3 === 795) return 'Manipur';
+            if (p3 === 796) return 'Mizoram';
+            if (p3 >= 797 && p3 <= 798) return 'Nagaland';
+            if (p3 === 799) return 'Tripura';
+            if (p3 === 194) return 'Ladakh';
+
+            // 2-digit Indian Postal Circle prefixes
+            if (p2 === 11) return 'Delhi';
+            if (p2 >= 12 && p2 <= 13) return 'Haryana';
+            if (p2 >= 14 && p2 <= 16) return 'Punjab';
+            if (p2 === 17) return 'Himachal Pradesh';
+            if (p2 >= 18 && p2 <= 19) return 'Jammu & Kashmir';
+            if (p2 >= 20 && p2 <= 28) return 'Uttar Pradesh';
+            if (p2 >= 30 && p2 <= 34) return 'Rajasthan';
+            if (p2 >= 36 && p2 <= 39) return 'Gujarat';
+            if (p2 >= 40 && p2 <= 44) return 'Maharashtra';
+            if (p2 >= 45 && p2 <= 48) return 'Madhya Pradesh';
+            if (p2 === 49) return 'Chhattisgarh';
+            if (p2 >= 50 && p2 <= 50) return 'Telangana';
+            if (p2 >= 51 && p2 <= 53) return 'Andhra Pradesh';
+            if (p2 >= 56 && p2 <= 59) return 'Karnataka';
+            if (p2 >= 60 && p2 <= 64) return 'Tamil Nadu';
+            if (p2 >= 67 && p2 <= 69) return 'Kerala';
+            if (p2 >= 70 && p2 <= 74) return 'West Bengal';
+            if (p2 >= 75 && p2 <= 77) return 'Odisha';
+            if (p2 === 78) return 'Assam';
+            if (p2 >= 80 && p2 <= 85) return 'Bihar';
+            return null;
+        }
+
+        // 2. CATEGORIES DATA
         const categories = [
             { id: 'Courier Bags', name: 'Courier Bags', subtitle: '55M Tamper-Proof POD', icon: 'mail', color: 'bg-sky-50 text-brand-primary' },
             { id: 'Corrugated Boxes', name: 'Corrugated Boxes', subtitle: '3-Ply & 5-Ply Kraft', icon: 'box', color: 'bg-red-50 text-brand-red' },
@@ -746,7 +892,7 @@
             { id: 'Garment Covers', name: 'Garment Covers', subtitle: 'Self-Adhesive LDPE', icon: 'shirt', color: 'bg-red-50 text-brand-red' }
         ];
 
-        // 2. DEFAULT OFFER BANNERS (AUTO-SCROLLS EVERY 2.5s)
+        // 3. DEFAULT OFFER BANNERS
         const defaultOfferBanners = [
             {
                 id: 'b1',
@@ -766,15 +912,15 @@
             },
             {
                 id: 'b3',
-                tag: 'FREE LOCAL DELIVERY',
-                title: 'Same-Day Express Delivery in Puducherry & Tamil Nadu',
-                subtitle: 'Order before 4:00 PM for same-day warehouse dispatch with live tracking.',
-                image: 'https://placehold.co/800x400/0F4C81/FFFFFF?text=Same+Day+Dispatch+LP+Packaging',
+                tag: 'FAST ST COURIER DISPATCH',
+                title: 'TN & Puducherry Shipping at Just ₹40/KG!',
+                subtitle: 'Automatic weight-based courier calculation at checkout with same-day warehouse dispatch.',
+                image: 'https://placehold.co/800x400/0F4C81/FFFFFF?text=ST+Courier+Pan+India+Shipping',
                 ctaText: 'Browse Catalog'
             }
         ];
 
-        // 3. DEFAULT PRODUCTS CATALOG
+        // 4. DEFAULT PRODUCTS CATALOG WITH UNIT WEIGHT (GRAMS) PER SIZE
         const defaultProducts = [
             {
                 id: 'p1',
@@ -791,6 +937,7 @@
                 variants: [
                     {
                         size: '6x8 inch',
+                        unitWeightGrams: 6,
                         basePrice: 1.25,
                         images: [
                             'https://placehold.co/600x600/F0F9FF/0F4C81?text=6x8+Inch+Measurement',
@@ -806,6 +953,7 @@
                     },
                     {
                         size: '8x10 inch',
+                        unitWeightGrams: 9,
                         basePrice: 1.65,
                         images: [
                             'https://placehold.co/600x600/FEF2F2/DC2626?text=8x10+Inch+Measurement',
@@ -821,6 +969,7 @@
                     },
                     {
                         size: '10x12 inch',
+                        unitWeightGrams: 14,
                         basePrice: 2.15,
                         images: [
                             'https://placehold.co/600x600/F0F9FF/0F4C81?text=10x12+Inch+Measurement',
@@ -834,6 +983,7 @@
                     },
                     {
                         size: '12x16 inch',
+                        unitWeightGrams: 22,
                         basePrice: 3.10,
                         images: [
                             'https://placehold.co/600x600/FEF2F2/DC2626?text=12x16+Inch+Measurement',
@@ -852,9 +1002,7 @@
                     { label: 'POD Jacket', value: 'Yes — Transparent Side-Load Sleeve' },
                     { label: 'Adhesive', value: 'Permanent Tamper-Evident Hot Melt' }
                 ],
-                images: [
-                    'https://placehold.co/600x600/F0F9FF/0F4C81?text=55+Micron+POD+Courier+Bags'
-                ]
+                images: ['https://placehold.co/600x600/F0F9FF/0F4C81?text=55+Micron+POD+Courier+Bags']
             },
             {
                 id: 'p2',
@@ -871,6 +1019,7 @@
                 variants: [
                     {
                         size: '6x4x2 inch',
+                        unitWeightGrams: 45,
                         basePrice: 6.50,
                         images: [
                             'https://placehold.co/600x600/FEF3C7/92400E?text=6x4x2+Inch+Box+Size',
@@ -884,6 +1033,7 @@
                     },
                     {
                         size: '8x6x4 inch',
+                        unitWeightGrams: 95,
                         basePrice: 9.80,
                         images: [
                             'https://placehold.co/600x600/FEF3C7/92400E?text=8x6x4+Inch+Box+Size',
@@ -901,9 +1051,7 @@
                     { label: 'Paper GSM', value: '140 GSM Virgin Golden Kraft' },
                     { label: 'Bursting Factor', value: '18 BF (Transit Tested)' }
                 ],
-                images: [
-                    'https://placehold.co/600x600/FEF3C7/92400E?text=3-Ply+Kraft+Box'
-                ]
+                images: ['https://placehold.co/600x600/FEF3C7/92400E?text=3-Ply+Kraft+Box']
             },
             {
                 id: 'p3',
@@ -920,6 +1068,7 @@
                 variants: [
                     {
                         size: '2 inch (48mm) - Transparent',
+                        unitWeightGrams: 180,
                         basePrice: 28.00,
                         slabs: [
                             { qty: 6, label: '6 Rolls', unitPrice: 28.00 },
@@ -929,6 +1078,7 @@
                     },
                     {
                         size: '2 inch (48mm) - Brown',
+                        unitWeightGrams: 180,
                         basePrice: 28.00,
                         slabs: [
                             { qty: 6, label: '6 Rolls', unitPrice: 28.00 },
@@ -941,11 +1091,7 @@
                     { label: 'Tape Length', value: '65 Meters Guaranteed' },
                     { label: 'Film Thickness', value: '42 Micron BOPP' }
                 ],
-                images: [
-                    'https://placehold.co/600x600/E0F2FE/0F4C81?text=BOPP+Tape+65m+Roll',
-                    'https://placehold.co/600x600/FEF3C7/92400E?text=Brown+Carton+Tape',
-                    'https://placehold.co/600x600/F8FAFC/334155?text=Box+of+36+Rolls'
-                ]
+                images: ['https://placehold.co/600x600/E0F2FE/0F4C81?text=BOPP+Tape+65m+Roll']
             },
             {
                 id: 'p4',
@@ -962,6 +1108,7 @@
                 variants: [
                     {
                         size: '1 Meter Width x 50m Roll',
+                        unitWeightGrams: 2200,
                         basePrice: 490.00,
                         slabs: [
                             { qty: 1, label: '1 Roll', unitPrice: 490.00 },
@@ -971,6 +1118,7 @@
                     },
                     {
                         size: '0.5 Meter Width x 50m Roll',
+                        unitWeightGrams: 1100,
                         basePrice: 265.00,
                         slabs: [
                             { qty: 1, label: '1 Roll', unitPrice: 265.00 },
@@ -983,17 +1131,15 @@
                     { label: 'Bubble Diameter', value: '10mm Standard Cushion' },
                     { label: 'Roll Length', value: '50 Meters Full' }
                 ],
-                images: [
-                    'https://placehold.co/600x600/F1F5F9/334155?text=Bubble+Wrap+50m+Roll',
-                    'https://placehold.co/600x600/E0F2FE/0F4C81?text=10mm+Air+Cushion'
-                ]
+                images: ['https://placehold.co/600x600/F1F5F9/334155?text=Bubble+Wrap+50m+Roll']
             }
         ];
 
-        // 4. APPLICATION STATE
+        // 5. APPLICATION STATE
         let products = [];
         let offerBanners = [];
         let orders = [];
+        let stateShippingRates = { ...defaultStateShippingRates };
         let storeSettings = {
             gstEnabled: false,
             gstin: '34AABCL9821P1Z5',
@@ -1009,54 +1155,127 @@
         let heroBannerInterval = null;
         let isAdminAuthenticated = false;
 
-        // 5. PERSISTENCE (STABLE STORAGE KEY)
-        function loadInitialState() {
+        // 6. UNLIMITED INDEXEDDB + AUTO IMAGE COMPRESSION
+        const IDB_NAME = 'LPPackagingProductionDB';
+        const IDB_STORE = 'storeState';
+        const IDB_KEY = 'lp_packaging_state_main';
+
+        function openLPDatabase() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject('IndexedDB not supported');
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = function (e) {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+                };
+                req.onsuccess = function (e) { resolve(e.target.result); };
+                req.onerror = function (e) { reject(e.target.error); };
+            });
+        }
+
+        async function loadInitialStateAsync() {
+            let loadedData = null;
             try {
-                const raw = localStorage.getItem('lp_packaging_prod_state_v2');
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    products = (parsed.products && parsed.products.length > 0) ? parsed.products : JSON.parse(JSON.stringify(defaultProducts));
-                    offerBanners = (parsed.offerBanners && parsed.offerBanners.length > 0) ? parsed.offerBanners : JSON.parse(JSON.stringify(defaultOfferBanners));
-                    orders = parsed.orders || [];
-                    if (parsed.storeSettings) storeSettings = { ...storeSettings, ...parsed.storeSettings };
-                } else {
-                    products = JSON.parse(JSON.stringify(defaultProducts));
-                    offerBanners = JSON.parse(JSON.stringify(defaultOfferBanners));
-                    orders = [
-                        {
-                            id: 'LP-2026-841',
-                            customer: 'Arun Textiles',
-                            phone: '+91 98423 11092',
-                            company: 'Arun Textiles Pvt Ltd',
-                            gstin: '',
-                            address: '45 Mission Street, Puducherry - 605001',
-                            summary: 'Tamper-Proof POD Courier Bags (6x8 inch × 1000 Pcs)',
-                            items: [{ name: 'Tamper-Proof POD Courier Bags (55 Micron)', size: '6x8 inch', totalUnits: 1000, unitType: 'piece', unitPrice: 1.00, hsn: '3923', gstRate: 18, subtotal: 1000, gst: 0, total: 1000 }],
-                            subtotal: 1000,
-                            gst: 0,
-                            gstApplied: false,
-                            total: 1000,
-                            paymentMethod: 'UPI / GPay',
-                            status: 'Dispatched',
-                            date: '22 Dec 2026'
-                        }
-                    ];
-                }
-            } catch (err) {
+                const db = await openLPDatabase();
+                loadedData = await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const store = tx.objectStore(IDB_STORE);
+                    const req = store.get(IDB_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (e) {}
+
+            if (!loadedData) {
+                try {
+                    const raw = localStorage.getItem('lp_packaging_prod_state_v2');
+                    if (raw) loadedData = JSON.parse(raw);
+                } catch (e) {}
+            }
+
+            if (loadedData) {
+                products = (loadedData.products && loadedData.products.length > 0) ? loadedData.products : JSON.parse(JSON.stringify(defaultProducts));
+                offerBanners = (loadedData.offerBanners && loadedData.offerBanners.length > 0) ? loadedData.offerBanners : JSON.parse(JSON.stringify(defaultOfferBanners));
+                orders = loadedData.orders || [];
+                stateShippingRates = { ...defaultStateShippingRates, ...(loadedData.stateShippingRates || {}) };
+                if (loadedData.storeSettings) storeSettings = { ...storeSettings, ...loadedData.storeSettings };
+            } else {
                 products = JSON.parse(JSON.stringify(defaultProducts));
                 offerBanners = JSON.parse(JSON.stringify(defaultOfferBanners));
-                orders = [];
+                stateShippingRates = { ...defaultStateShippingRates };
+                orders = [
+                    {
+                        id: 'LP-2026-841',
+                        customer: 'Arun Textiles',
+                        phone: '+91 98423 11092',
+                        company: 'Arun Textiles Pvt Ltd',
+                        gstin: '',
+                        pincode: '605001',
+                        state: 'Puducherry',
+                        address: '45 Mission Street, Puducherry - 605001',
+                        summary: 'Tamper-Proof POD Courier Bags (6x8 inch × 1000 Pcs)',
+                        items: [{ name: 'Tamper-Proof POD Courier Bags (55 Micron)', size: '6x8 inch', totalUnits: 1000, unitType: 'piece', unitPrice: 1.00, unitWeightGrams: 6, hsn: '3923', gstRate: 18, subtotal: 1000, gst: 0, total: 1000 }],
+                        totalWeightGrams: 6000,
+                        chargedWeightKg: 6,
+                        shippingRatePerKg: 40,
+                        shippingCharge: 240,
+                        subtotal: 1000,
+                        gst: 0,
+                        gstApplied: false,
+                        total: 1240,
+                        paymentMethod: 'UPI / GPay',
+                        status: 'Dispatched',
+                        date: '22 Dec 2026'
+                    }
+                ];
             }
         }
 
-        function persistProductionState() {
+        async function persistProductionState() {
+            const stateObj = { products, offerBanners, orders, stateShippingRates, storeSettings };
             try {
-                localStorage.setItem('lp_packaging_prod_state_v2', JSON.stringify({ products, offerBanners, orders, storeSettings }));
+                const db = await openLPDatabase();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    const store = tx.objectStore(IDB_STORE);
+                    const req = store.put(stateObj, IDB_KEY);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (e) {}
+            try {
+                localStorage.setItem('lp_packaging_prod_state_v2', JSON.stringify(stateObj));
             } catch (e) {}
         }
 
+        function compressImageFile(file, maxWidth = 850, quality = 0.8) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(e.target.result);
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
         function exportStoreBackup() {
-            const payload = JSON.stringify({ products, offerBanners, orders, storeSettings }, null, 2);
+            const payload = JSON.stringify({ products, offerBanners, orders, stateShippingRates, storeSettings }, null, 2);
             const blob = new Blob([payload], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1071,22 +1290,24 @@
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function (e) {
+            reader.onload = async function (e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (parsed.products) products = parsed.products;
                     if (parsed.offerBanners) offerBanners = parsed.offerBanners;
                     if (parsed.orders) orders = parsed.orders;
+                    if (parsed.stateShippingRates) stateShippingRates = { ...defaultStateShippingRates, ...parsed.stateShippingRates };
                     if (parsed.storeSettings) storeSettings = { ...storeSettings, ...parsed.storeSettings };
-                    persistProductionState();
+                    await persistProductionState();
                     syncSettingsInputs();
                     applyGstUiState();
                     renderHeroBanners();
                     renderProducts();
                     renderAdminProducts();
+                    renderAdminShippingRates();
                     renderAdminBanners();
                     renderAdminOrders();
-                    showToast('Backup restored successfully!', 'success');
+                    showToast('Backup restored & saved permanently!', 'success');
                 } catch (err) {
                     showToast('Invalid backup JSON file.', 'info');
                 }
@@ -1094,7 +1315,49 @@
             reader.readAsText(file);
         }
 
-        // 6. STORE SETTINGS & MODE SWITCHING
+        // 7. WEIGHT & SHIPPING CALCULATION HELPERS
+        function getCartTotalWeightStats() {
+            const totalGrams = cart.reduce((sum, item) => {
+                const uWeight = Number(item.unitWeightGrams) || 0;
+                return sum + (uWeight * item.totalUnits);
+            }, 0);
+            const exactKg = totalGrams / 1000;
+            // Ceiling round-up: e.g. 4050g (4.05 kg) -> 5 KG; minimum 1 KG if cart has items
+            const chargedKg = cart.length === 0 ? 0 : Math.max(1, Math.ceil(exactKg));
+            return { totalGrams, exactKg, chargedKg };
+        }
+
+        function renderAdminShippingRates() {
+            const container = document.getElementById('admin-shipping-rates-list');
+            if (!container) return;
+            const q = (document.getElementById('admin-state-search')?.value || '').toLowerCase().trim();
+            const entries = Object.entries(stateShippingRates).filter(([st]) => !q || st.toLowerCase().includes(q));
+
+            container.innerHTML = entries.map(([stateName, rate]) => `
+                <div class="px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50">
+                    <span class="text-xs font-bold text-slate-800">${stateName}</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-400">₹</span>
+                        <input type="number" min="0" step="1" data-state-name="${stateName}" value="${rate}" class="w-20 px-2 py-1 border border-slate-300 rounded-lg text-xs font-extrabold text-right text-brand-primary state-rate-input">
+                        <span class="text-[11px] font-semibold text-slate-500">/ kg</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function saveStateShippingRates() {
+            document.querySelectorAll('.state-rate-input').forEach(inp => {
+                const st = inp.getAttribute('data-state-name');
+                const val = parseFloat(inp.value);
+                if (st && !isNaN(val) && val >= 0) {
+                    stateShippingRates[st] = val;
+                }
+            });
+            await persistProductionState();
+            showToast('State-wise ₹/kg shipping rates saved permanently!', 'success');
+        }
+
+        // 8. STORE SETTINGS & MODE SWITCHING
         function syncSettingsInputs() {
             const gstToggle = document.getElementById('setting-gst-toggle');
             if (gstToggle) gstToggle.checked = !!storeSettings.gstEnabled;
@@ -1119,17 +1382,17 @@
             if (cartGstRow) cartGstRow.classList.toggle('hidden', !isGstOn);
         }
 
-        function toggleGstSetting(isEnabled) {
+        async function toggleGstSetting(isEnabled) {
             storeSettings.gstEnabled = !!isEnabled;
             applyGstUiState();
             renderProducts();
             if (!document.getElementById('store-pdp-subview').classList.contains('hidden')) renderProductDetailPage();
             updateCartUI();
-            persistProductionState();
+            await persistProductionState();
             showToast(isEnabled ? 'GST Calculation ENABLED' : 'GST Calculation DISABLED', 'info');
         }
 
-        function handleSaveStoreSettings(e) {
+        async function handleSaveStoreSettings(e) {
             e.preventDefault();
             storeSettings.gstEnabled = !!document.getElementById('setting-gst-toggle')?.checked;
             storeSettings.gstin = document.getElementById('setting-company-gstin')?.value.trim() || '';
@@ -1139,8 +1402,8 @@
             applyGstUiState();
             renderProducts();
             updateCartUI();
-            persistProductionState();
-            showToast('Store settings saved!', 'success');
+            await persistProductionState();
+            showToast('Store settings saved permanently!', 'success');
         }
 
         function switchAppMode(mode) {
@@ -1161,6 +1424,7 @@
                 btnAdmin.className = 'px-3 py-1 rounded-md text-xs font-bold bg-brand-red text-white flex items-center gap-1.5 shadow-2xs transition';
                 btnStore.className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition';
                 renderAdminProducts();
+                renderAdminShippingRates();
                 renderAdminBanners();
                 renderAdminOrders();
             } else {
@@ -1174,7 +1438,7 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        // 7. AUTO-SCROLLING HERO OFFER BANNERS
+        // 9. AUTO-SCROLLING HERO OFFER BANNERS
         function renderHeroBanners() {
             const track = document.getElementById('hero-banner-track');
             const dots = document.getElementById('hero-banner-dots');
@@ -1247,18 +1511,15 @@
             }, 2500);
         }
 
-        function handleBannerImageUpload(event) {
+        async function handleBannerImageUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                document.getElementById('banner-img-input').value = e.target.result;
-                showToast('Offer banner image uploaded!', 'success');
-            };
-            reader.readAsDataURL(file);
+            const compressed = await compressImageFile(file, 1000, 0.82);
+            document.getElementById('banner-img-input').value = compressed;
+            showToast('Offer banner image compressed & ready!', 'success');
         }
 
-        function handleAddOfferBanner(e) {
+        async function handleAddOfferBanner(e) {
             e.preventDefault();
             const tag = document.getElementById('banner-tag-input').value.trim() || 'SPECIAL OFFER';
             const title = document.getElementById('banner-title-input').value.trim();
@@ -1279,24 +1540,24 @@
             activeBannerIndex = 0;
             renderHeroBanners();
             renderAdminBanners();
-            persistProductionState();
-            showToast('New Offer Banner added!', 'success');
+            await persistProductionState();
+            showToast('New Offer Banner saved permanently!', 'success');
         }
 
-        function deleteOfferBanner(bannerId) {
+        async function deleteOfferBanner(bannerId) {
             if (offerBanners.length <= 1) return;
             offerBanners = offerBanners.filter(b => b.id !== bannerId);
             activeBannerIndex = 0;
             renderHeroBanners();
             renderAdminBanners();
-            persistProductionState();
+            await persistProductionState();
         }
 
         function renderAdminBanners() {
             const list = document.getElementById('admin-banners-list');
             if (!list) return;
             list.innerHTML = offerBanners.map(b => `
-                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
+                <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
                     <div class="aspect-[16/9] rounded-lg overflow-hidden bg-white border border-slate-200">
                         <img src="${b.image}" alt="${b.title}" class="w-full h-full object-cover">
                     </div>
@@ -1304,12 +1565,12 @@
                         <span class="text-[10px] font-extrabold text-brand-red uppercase">${b.tag}</span>
                         <div class="text-xs font-bold text-slate-900 line-clamp-1">${b.title}</div>
                     </div>
-                    <button type="button" onclick="deleteOfferBanner('${b.id}')" class="w-full py-1.5 bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 rounded-lg text-[11px] font-bold transition">Remove Banner</button>
+                    <button type="button" onclick="deleteOfferBanner('${b.id}')" class="w-full py-1 bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 rounded-lg text-[11px] font-bold transition">Remove</button>
                 </div>
             `).join('');
         }
 
-        // 8. CATEGORY & PRODUCT GRID
+        // 10. CATEGORY & PRODUCT GRID
         function renderHorizontalNav() {
             const nav = document.getElementById('horizontal-category-nav');
             if (!nav) return;
@@ -1424,7 +1685,7 @@
             }).join('');
         }
 
-        // 9. PRODUCT DETAIL PAGE (PDP)
+        // 11. PRODUCT DETAIL PAGE (PDP)
         function openProductDetail(productId) {
             const prod = products.find(p => p.id === productId);
             if (!prod) return;
@@ -1455,6 +1716,11 @@
             const baseUnit = slabs[0].unitPrice;
             const discountedUnit = tier.unitPrice;
             const totalUnits = tier.qty * activePdpState.multiplier;
+            const unitWeightGrams = Number(variant.unitWeightGrams) || 0;
+            const totalWeightGrams = unitWeightGrams * totalUnits;
+            const exactKg = totalWeightGrams / 1000;
+            const chargedKg = Math.max(1, Math.ceil(exactKg));
+
             const rawSubtotal = Math.round(baseUnit * totalUnits);
             const subtotal = Math.round(discountedUnit * totalUnits);
             const discountSaved = Math.max(0, rawSubtotal - subtotal);
@@ -1462,11 +1728,11 @@
             const gst = storeSettings.gstEnabled ? Math.round(subtotal * (prodGstRate / 100)) : 0;
             const grandTotal = subtotal + gst;
 
-            return { prod, variant, tiers: slabs, tier, baseUnit, discountedUnit, totalUnits, subtotal, discountSaved, prodGstRate, gst, grandTotal };
+            return { prod, variant, tiers: slabs, tier, baseUnit, discountedUnit, totalUnits, unitWeightGrams, totalWeightGrams, exactKg, chargedKg, subtotal, discountSaved, prodGstRate, gst, grandTotal };
         }
 
         function renderProductDetailPage() {
-            const { prod, variant, tiers, tier, baseUnit, discountedUnit, totalUnits, subtotal, discountSaved, prodGstRate, gst, grandTotal } = getPdpCalculation();
+            const { prod, variant, tiers, tier, baseUnit, discountedUnit, totalUnits, unitWeightGrams, exactKg, chargedKg, subtotal, discountSaved, prodGstRate, gst, grandTotal } = getPdpCalculation();
             const unitName = prod.unitType === 'roll' ? 'roll' : 'piece';
             const unitPlural = prod.unitType === 'roll' ? 'Rolls' : 'Pcs';
 
@@ -1478,6 +1744,7 @@
             document.getElementById('pdp-short-desc').innerText = prod.shortDesc;
             document.getElementById('pdp-badge').innerText = prod.badge || 'Wholesale';
             document.getElementById('pdp-highlight-spec').innerText = prod.spec;
+            document.getElementById('pdp-unit-weight-pill').innerText = `1 ${unitName} weight: ${unitWeightGrams}g`;
 
             const variantImgs = (variant.images || []).filter(Boolean);
             const fallbackImgs = (prod.images || []).filter(Boolean);
@@ -1540,6 +1807,7 @@
             document.getElementById('pdp-total-pieces-text').innerText = `Total: ${totalUnits.toLocaleString('en-IN')} ${unitPlural} (${activePdpState.multiplier} × ${tier.label})`;
             document.getElementById('pdp-calc-formula').innerText = `₹${discountedUnit.toFixed(2)} × ${totalUnits.toLocaleString('en-IN')} ${unitPlural}`;
             document.getElementById('pdp-calc-subtotal').innerText = `₹${subtotal.toLocaleString('en-IN')}`;
+            document.getElementById('pdp-calc-weight').innerText = `${exactKg.toFixed(2)} kg (Charged as ${chargedKg} KG slab)`;
 
             const discRow = document.getElementById('pdp-calc-discount-row');
             if (discountSaved > 0) {
@@ -1559,9 +1827,9 @@
             }
             document.getElementById('pdp-calc-grand-total').innerText = `₹${grandTotal.toLocaleString('en-IN')}`;
             document.getElementById('mobile-pdp-sticky-total').innerText = `₹${grandTotal.toLocaleString('en-IN')}`;
-            document.getElementById('mobile-pdp-sticky-sub').innerText = `${totalUnits.toLocaleString('en-IN')} ${unitPlural}`;
+            document.getElementById('mobile-pdp-sticky-sub').innerText = `${totalUnits.toLocaleString('en-IN')} ${unitPlural} • ${chargedKg} KG`;
 
-            const waText = encodeURIComponent(`Hi LP Packaging! I want to order:\n• Product: ${prod.name}\n• Size: ${variant.size}\n• Quantity: ${totalUnits} ${unitPlural} (@ ₹${discountedUnit.toFixed(2)}/${unitName})\n• Total: ₹${grandTotal}`);
+            const waText = encodeURIComponent(`Hi LP Packaging! I want to order:\n• Product: ${prod.name}\n• Size: ${variant.size}\n• Quantity: ${totalUnits} ${unitPlural} (@ ₹${discountedUnit.toFixed(2)}/${unitName})\n• Est. Weight: ${chargedKg} KG\n• Product Total: ₹${grandTotal}`);
             document.getElementById('pdp-whatsapp-btn').href = `https://wa.me/919344048139?text=${waText}`;
 
             document.getElementById('pdp-full-description').innerText = prod.fullDesc || prod.shortDesc;
@@ -1601,11 +1869,12 @@
         }
 
         function addCurrentPdpToCart(openCheckout = false) {
-            const { prod, variant, discountedUnit, totalUnits, subtotal, prodGstRate, gst, grandTotal } = getPdpCalculation();
+            const { prod, variant, discountedUnit, totalUnits, unitWeightGrams, subtotal, prodGstRate, gst, grandTotal } = getPdpCalculation();
             const variantImg = (variant.images && variant.images[0]) ? variant.images[0] : prod.images[0];
             const existingIdx = cart.findIndex(item => item.productId === prod.id && item.size === variant.size && item.unitPrice === discountedUnit);
             if (existingIdx !== -1) {
                 cart[existingIdx].totalUnits += totalUnits;
+                cart[existingIdx].unitWeightGrams = unitWeightGrams;
                 cart[existingIdx].subtotal = Math.round(cart[existingIdx].totalUnits * discountedUnit);
                 cart[existingIdx].gst = storeSettings.gstEnabled ? Math.round(cart[existingIdx].subtotal * (prodGstRate / 100)) : 0;
                 cart[existingIdx].total = cart[existingIdx].subtotal + cart[existingIdx].gst;
@@ -1619,6 +1888,7 @@
                     image: variantImg,
                     size: variant.size,
                     unitType: prod.unitType,
+                    unitWeightGrams,
                     unitPrice: discountedUnit,
                     totalUnits,
                     subtotal,
@@ -1635,7 +1905,7 @@
             }
         }
 
-        // 10. CART & CHECKOUT (WITH RAZORPAY LIVE GATEWAY SUPPORT)
+        // 12. CART & CHECKOUT WITH WEIGHT-BASED STATE SHIPPING
         function toggleCartDrawer(forceOpen = null) {
             const drawer = document.getElementById('cart-drawer');
             const isHidden = drawer.classList.contains('hidden');
@@ -1669,12 +1939,13 @@
                 item.total = item.subtotal + itemGst;
                 subtotal += item.subtotal;
                 gstTotal += itemGst;
+                const itemKg = ((Number(item.unitWeightGrams) || 0) * item.totalUnits) / 1000;
                 return `
                     <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex gap-3 items-start">
                         <img src="${item.image}" class="w-14 h-14 rounded-lg object-cover border border-slate-200 bg-white shrink-0">
                         <div class="flex-1 min-w-0">
                             <div class="text-xs font-bold text-slate-900 line-clamp-1">${item.name}</div>
-                            <div class="text-[11px] font-semibold text-brand-primary mt-0.5">Size: ${item.size} • ${item.totalUnits} ${item.unitType === 'roll' ? 'Rolls' : 'Pcs'}</div>
+                            <div class="text-[11px] font-semibold text-brand-primary mt-0.5">Size: ${item.size} • ${item.totalUnits} ${item.unitType === 'roll' ? 'Rolls' : 'Pcs'} (${itemKg.toFixed(2)} kg)</div>
                             <div class="text-xs font-extrabold text-slate-900 mt-1">₹${item.total.toLocaleString('en-IN')}</div>
                         </div>
                         <button onclick="removeFromCart('${item.cartItemId}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -1682,6 +1953,8 @@
                 `;
             }).join('');
 
+            const wStats = getCartTotalWeightStats();
+            document.getElementById('cart-total-weight').innerText = `${wStats.exactKg.toFixed(2)} kg (${wStats.chargedKg} KG Slab)`;
             document.getElementById('cart-subtotal').innerText = `₹${subtotal.toLocaleString('en-IN')}`;
             document.getElementById('cart-gst').innerText = `₹${gstTotal.toLocaleString('en-IN')}`;
             document.getElementById('cart-grand-total').innerText = `₹${(subtotal + gstTotal).toLocaleString('en-IN')}`;
@@ -1689,24 +1962,71 @@
             if (window.lucide) lucide.createIcons();
         }
 
+        function populateCheckoutStatesDropdown() {
+            const sel = document.getElementById('chk-state');
+            if (!sel) return;
+            const currentVal = sel.value || 'Tamil Nadu';
+            sel.innerHTML = Object.keys(stateShippingRates).map(st => `
+                <option value="${st}" ${st === currentVal ? 'selected' : ''}>${st} (₹${stateShippingRates[st]}/kg)</option>
+            `).join('');
+        }
+
+        function handleCheckoutPincodeInput(pinVal) {
+            const clean = (pinVal || '').replace(/\D/g, '');
+            const hint = document.getElementById('chk-pincode-hint');
+            const detected = detectStateFromIndianPincode(clean);
+            if (detected) {
+                const sel = document.getElementById('chk-state');
+                if (sel && stateShippingRates[detected] !== undefined) {
+                    sel.value = detected;
+                    if (hint) hint.innerText = `Auto-detected: ${detected} (₹${stateShippingRates[detected]}/kg)`;
+                }
+            } else if (hint) {
+                hint.innerText = clean.length === 6 ? 'Select State from dropdown' : 'Enter 6-digit pincode to auto-select State';
+            }
+            recalculateCheckoutTotals();
+        }
+
+        function recalculateCheckoutTotals() {
+            const itemsSubtotal = cart.reduce((acc, i) => acc + i.subtotal, 0);
+            const itemsGst = storeSettings.gstEnabled ? cart.reduce((acc, i) => acc + i.gst, 0) : 0;
+            const wStats = getCartTotalWeightStats();
+            const selectedState = document.getElementById('chk-state')?.value || 'Tamil Nadu';
+            const ratePerKg = Number(stateShippingRates[selectedState]) || 40;
+            const shippingCharge = wStats.chargedKg * ratePerKg;
+            const grandTotal = itemsSubtotal + itemsGst + shippingCharge;
+
+            document.getElementById('chk-items-subtotal').innerText = `₹${itemsSubtotal.toLocaleString('en-IN')}`;
+            const gstRow = document.getElementById('chk-gst-row');
+            if (gstRow) {
+                gstRow.classList.toggle('hidden', !storeSettings.gstEnabled);
+                document.getElementById('chk-gst-amount').innerText = `₹${itemsGst.toLocaleString('en-IN')}`;
+            }
+            document.getElementById('chk-shipping-formula').innerText = `Exact: ${wStats.exactKg.toFixed(2)} kg → Charged: ${wStats.chargedKg} KG × ₹${ratePerKg}/kg (${selectedState})`;
+            document.getElementById('chk-shipping-charge').innerText = `₹${shippingCharge.toLocaleString('en-IN')}`;
+            document.getElementById('checkout-total-display').innerText = `₹${grandTotal.toLocaleString('en-IN')}`;
+
+            return { itemsSubtotal, itemsGst, wStats, selectedState, ratePerKg, shippingCharge, grandTotal };
+        }
+
         function openCheckoutModal() {
             if (cart.length === 0) return;
             toggleCartDrawer(false);
-            const total = cart.reduce((acc, i) => acc + i.total, 0);
-            document.getElementById('checkout-total-display').innerText = `₹${total.toLocaleString('en-IN')}`;
+            populateCheckoutStatesDropdown();
             document.getElementById('checkout-gstin-wrapper').classList.toggle('hidden', !storeSettings.gstEnabled);
+            recalculateCheckoutTotals();
             document.getElementById('checkout-modal').classList.remove('hidden');
         }
 
         function closeCheckoutModal() { document.getElementById('checkout-modal').classList.add('hidden'); }
 
-        function finalizeOrderRecord(orderData) {
+        async function finalizeOrderRecord(orderData) {
             orders.unshift(orderData);
             cart = [];
             updateCartUI();
             closeCheckoutModal();
             renderAdminOrders();
-            persistProductionState();
+            await persistProductionState();
             showToast(`Order ${orderData.id} confirmed!`, 'success');
             openInvoiceModal(orderData.id);
         }
@@ -1717,12 +2037,12 @@
             const phone = document.getElementById('chk-phone').value.trim();
             const company = document.getElementById('chk-company').value.trim();
             const gstin = document.getElementById('chk-gstin').value.trim();
-            const address = document.getElementById('chk-address').value.trim();
+            const pincode = document.getElementById('chk-pincode').value.trim();
+            const streetAddr = document.getElementById('chk-address').value.trim();
             const payMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'UPI / GPay';
 
-            const subtotal = cart.reduce((acc, i) => acc + i.subtotal, 0);
-            const gst = cart.reduce((acc, i) => acc + i.gst, 0);
-            const total = subtotal + gst;
+            const { itemsSubtotal, itemsGst, wStats, selectedState, ratePerKg, shippingCharge, grandTotal } = recalculateCheckoutTotals();
+            const fullAddress = `${streetAddr}, ${selectedState} - ${pincode}`;
             const summary = cart.map(i => `${i.name} (${i.size} × ${i.totalUnits})`).join(', ');
 
             const newOrder = {
@@ -1731,13 +2051,19 @@
                 phone,
                 company,
                 gstin,
-                address,
+                pincode,
+                state: selectedState,
+                address: fullAddress,
                 summary,
                 items: JSON.parse(JSON.stringify(cart)),
-                subtotal,
-                gst,
+                totalWeightGrams: wStats.totalGrams,
+                chargedWeightKg: wStats.chargedKg,
+                shippingRatePerKg: ratePerKg,
+                shippingCharge,
+                subtotal: itemsSubtotal,
+                gst: itemsGst,
                 gstApplied: storeSettings.gstEnabled,
-                total,
+                total: grandTotal,
                 paymentMethod: payMethod,
                 status: 'Confirmed',
                 date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -1746,7 +2072,7 @@
             if (storeSettings.razorpayKey && window.Razorpay) {
                 const options = {
                     key: storeSettings.razorpayKey,
-                    amount: total * 100,
+                    amount: grandTotal * 100,
                     currency: 'INR',
                     name: 'LP Packaging',
                     description: 'Wholesale Packaging Order ' + newOrder.id,
@@ -1764,7 +2090,7 @@
             }
         }
 
-        // 11. ADMIN PANEL LOGIC
+        // 13. ADMIN PANEL LOGIC
         function switchAdminTab(tab) {
             ['products', 'orders', 'settings'].forEach(t => {
                 document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
@@ -1787,31 +2113,25 @@
             updateAdminImagePreview(slot, '');
         }
 
-        function handleAdminImageUpload(event, slot) {
+        async function handleAdminImageUpload(event, slot) {
             const file = event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                document.getElementById(`admin-prod-img-${slot}`).value = e.target.result;
-                updateAdminImagePreview(slot, e.target.result);
-                showToast('Cover photo uploaded!', 'success');
-            };
-            reader.readAsDataURL(file);
+            const compressed = await compressImageFile(file, 850, 0.8);
+            document.getElementById(`admin-prod-img-${slot}`).value = compressed;
+            updateAdminImagePreview(slot, compressed);
+            showToast('Cover photo compressed & uploaded!', 'success');
         }
 
-        function handleVariantPhotoUpload(event, slot) {
+        async function handleVariantPhotoUpload(event, slot) {
             const file = event.target.files[0];
             if (!file) return;
             const card = event.target.closest('.variant-card');
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const urlInput = card.querySelector(`.variant-img-input-${slot}`);
-                const previewImg = card.querySelector(`.variant-img-preview-${slot}`);
-                if (urlInput) urlInput.value = e.target.result;
-                if (previewImg) previewImg.src = e.target.result;
-                showToast(`Size Photo ${slot} uploaded!`, 'success');
-            };
-            reader.readAsDataURL(file);
+            const compressed = await compressImageFile(file, 850, 0.8);
+            const urlInput = card.querySelector(`.variant-img-input-${slot}`);
+            const previewImg = card.querySelector(`.variant-img-preview-${slot}`);
+            if (urlInput) urlInput.value = compressed;
+            if (previewImg) previewImg.src = compressed;
+            showToast(`Size Photo ${slot} compressed & uploaded!`, 'success');
         }
 
         function syncVariantPhotoPreview(inputEl, slot) {
@@ -1850,7 +2170,7 @@
             });
         }
 
-        function addAdminVariantCard(sizeVal = '', slabsList = null, variantImages = []) {
+        function addAdminVariantCard(sizeVal = '', slabsList = null, variantImages = [], unitWeightGrams = 10) {
             const container = document.getElementById('admin-variants-container');
             const unitType = document.getElementById('admin-prod-unit')?.value || 'piece';
             const defaultSlabs = slabsList || (unitType === 'roll'
@@ -1864,13 +2184,20 @@
             const card = document.createElement('div');
             card.className = 'bg-white p-3 rounded-xl border border-slate-300 shadow-2xs space-y-2.5 variant-card';
             card.innerHTML = `
-                <div class="flex items-center gap-2">
-                    <div class="flex-1">
+                <div class="grid grid-cols-12 gap-2 items-end">
+                    <div class="col-span-6">
                         <label class="block text-[10px] font-extrabold uppercase text-brand-primary mb-0.5">Size Name / Measurement *</label>
                         <input type="text" required placeholder="e.g., 6x8 inch" value="${sizeVal}" class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-slate-300 rounded-lg text-xs font-extrabold text-slate-900 variant-size-input">
                     </div>
-                    <button type="button" onclick="this.closest('.variant-card').remove()" class="mt-4 px-2 py-1.5 text-slate-400 hover:text-rose-600 rounded-lg text-xs font-bold">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <div class="col-span-5">
+                        <label class="block text-[10px] font-extrabold uppercase text-teal-700 mb-0.5">1-Pc / 1-Roll Weight (Grams) *</label>
+                        <div class="relative">
+                            <input type="number" step="0.1" min="0.1" required placeholder="e.g., 6" value="${unitWeightGrams}" class="w-full pl-2.5 pr-6 py-1.5 bg-teal-50/40 border border-teal-300 rounded-lg text-xs font-extrabold text-teal-900 variant-weight-input">
+                            <span class="absolute right-2 top-1.5 text-[10px] font-extrabold text-teal-700">g</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="this.closest('.variant-card').remove()" class="col-span-1 py-1.5 text-slate-400 hover:text-rose-600 rounded-lg flex justify-center">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 </div>
 
@@ -1960,12 +2287,12 @@
             const variantsContainer = document.getElementById('admin-variants-container');
             if (variantsContainer) {
                 variantsContainer.innerHTML = '';
-                addAdminVariantCard('6x8 inch', [{ qty: 100, label: '100 Pcs', unitPrice: '1.40' }, { qty: 500, label: '500 Pcs', unitPrice: '1.25' }], []);
+                addAdminVariantCard('6x8 inch', [{ qty: 100, label: '100 Pcs', unitPrice: '1.40' }, { qty: 500, label: '500 Pcs', unitPrice: '1.25' }], [], 6);
             }
             if (window.lucide) lucide.createIcons();
         }
 
-        function handleSaveProduct(e) {
+        async function handleSaveProduct(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-prod-id').value;
             const name = document.getElementById('admin-prod-name').value.trim();
@@ -1983,6 +2310,7 @@
             const variants = [];
             document.querySelectorAll('#admin-variants-container .variant-card').forEach(card => {
                 const sizeVal = card.querySelector('.variant-size-input').value.trim();
+                const weightVal = parseFloat(card.querySelector('.variant-weight-input')?.value) || 10;
                 if (!sizeVal) return;
 
                 const vImg1 = card.querySelector('.variant-img-input-1')?.value.trim() || '';
@@ -2002,7 +2330,7 @@
                     }
                 });
                 slabs.sort((a, b) => a.qty - b.qty);
-                if (slabs.length > 0) variants.push({ size: sizeVal, basePrice: slabs[0].unitPrice, images: variantImages, slabs });
+                if (slabs.length > 0) variants.push({ size: sizeVal, unitWeightGrams: weightVal, basePrice: slabs[0].unitPrice, images: variantImages, slabs });
             });
 
             if (variants.length === 0) {
@@ -2016,7 +2344,7 @@
             if (editId) {
                 const idx = products.findIndex(p => p.id === editId);
                 if (idx !== -1) products[idx] = { ...products[idx], name, category, hsn, gstRate, unitType, badge, spec, shortDesc, fullDesc: shortDesc, images, variants };
-                showToast('Product updated!', 'success');
+                showToast('Product & weights updated permanently!', 'success');
             } else {
                 products.unshift({
                     id: 'p' + Date.now(),
@@ -2025,13 +2353,13 @@
                     specsTable: [{ label: 'Category', value: category }, { label: 'Specification', value: spec }, { label: 'HSN Code', value: hsn }],
                     images
                 });
-                showToast('New product published!', 'success');
+                showToast('New product saved permanently!', 'success');
             }
 
             resetAdminForm();
             renderProducts();
             renderAdminProducts();
-            persistProductionState();
+            await persistProductionState();
         }
 
         function editAdminProduct(prodId) {
@@ -2053,7 +2381,7 @@
 
             const container = document.getElementById('admin-variants-container');
             container.innerHTML = '';
-            (p.variants || []).forEach(v => addAdminVariantCard(v.size, v.slabs, v.images || []));
+            (p.variants || []).forEach(v => addAdminVariantCard(v.size, v.slabs, v.images || [], v.unitWeightGrams || 10));
 
             document.getElementById('admin-form-heading').innerHTML = `<span>Edit Product: ${p.name}</span>`;
             document.getElementById('admin-submit-btn-text').innerText = 'Update Product';
@@ -2061,11 +2389,11 @@
             document.getElementById('admin-product-form').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function deleteAdminProduct(prodId) {
+        async function deleteAdminProduct(prodId) {
             products = products.filter(p => p.id !== prodId);
             renderProducts();
             renderAdminProducts();
-            persistProductionState();
+            await persistProductionState();
             showToast('Product deleted.', 'info');
         }
 
@@ -2089,7 +2417,7 @@
                         <div>
                             <div class="text-[10px] font-extrabold uppercase text-brand-primary">${p.category} • HSN ${p.hsn} • GST ${p.gstRate}%</div>
                             <div class="font-bold text-sm text-slate-900">${p.name}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${p.variants.map(v => v.size).join(', ')}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${p.variants.map(v => `${v.size} (${v.unitWeightGrams || 0}g)`).join(', ')}</div>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
@@ -2100,12 +2428,12 @@
             `).join('');
         }
 
-        function updateOrderStatus(orderId, newStatus) {
+        async function updateOrderStatus(orderId, newStatus) {
             const ord = orders.find(o => o.id === orderId);
             if (!ord) return;
             ord.status = newStatus;
             renderAdminOrders();
-            persistProductionState();
+            await persistProductionState();
             showToast(`Order ${orderId} marked as ${newStatus}!`, 'success');
         }
 
@@ -2121,9 +2449,12 @@
                 <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div class="space-y-1">
                         <div class="text-xs font-extrabold text-brand-primary">${o.id} • <span class="text-teal-700">${o.status}</span> • <span class="text-slate-400 font-normal">${o.date}</span></div>
-                        <div class="text-xs font-bold text-slate-900">${o.customer} (${o.phone})</div>
+                        <div class="text-xs font-bold text-slate-900">${o.customer} (${o.phone}) • <span class="text-slate-600">${o.state || ''} ${o.pincode || ''}</span></div>
                         <div class="text-[11px] text-slate-600">${o.summary}</div>
-                        <div class="text-xs font-extrabold text-slate-900">Total: ₹${Number(o.total).toLocaleString('en-IN')}</div>
+                        <div class="text-xs font-extrabold text-slate-900">
+                            Total: ₹${Number(o.total).toLocaleString('en-IN')}
+                            ${o.shippingCharge !== undefined ? `<span class="text-[11px] font-semibold text-teal-700 ml-1">(Incl. ₹${o.shippingCharge} shipping for ${o.chargedWeightKg} KG)</span>` : ''}
+                        </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
                         <button onclick="updateOrderStatus('${o.id}', 'Packed')" class="px-2.5 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-xs font-bold">Packed</button>
@@ -2134,7 +2465,7 @@
             `).join('');
         }
 
-        // 12. MODALS & TOAST
+        // 14. MODALS & TOAST
         function openAdminLoginModal() {
             document.getElementById('admin-login-modal').classList.remove('hidden');
             document.getElementById('admin-pin-input').value = '';
@@ -2180,7 +2511,7 @@
         function openInvoiceModal(orderId) {
             const o = orders.find(x => x.id === orderId);
             if (!o) return;
-            const waMsg = encodeURIComponent(`Hi LP Packaging! My Order ID is ${o.id}.\nCustomer: ${o.customer}\nItems: ${o.summary}\nTotal: ₹${o.total}`);
+            const waMsg = encodeURIComponent(`Hi LP Packaging! My Order ID is ${o.id}.\nCustomer: ${o.customer}\nState: ${o.state || ''} (${o.chargedWeightKg || 1} KG)\nItems: ${o.summary}\nTotal: ₹${o.total}`);
             document.getElementById('invoice-whatsapp-share').href = `https://wa.me/919344048139?text=${waMsg}`;
             document.getElementById('invoice-printable-body').innerHTML = `
                 <div class="flex justify-between items-start border-b border-slate-200 pb-4">
@@ -2205,6 +2536,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         ${(o.items || []).map(it => `<tr><td class="p-2 font-semibold">${it.name} (${it.size})</td><td class="p-2 text-right">${it.totalUnits}</td><td class="p-2 text-right">₹${Number(it.unitPrice).toFixed(2)}</td><td class="p-2 text-right font-bold">₹${Number(it.subtotal).toLocaleString('en-IN')}</td></tr>`).join('')}
+                        ${o.shippingCharge !== undefined ? `<tr class="bg-slate-50/70"><td colspan="3" class="p-2 font-semibold text-slate-700">ST Courier Shipping (${o.state || 'India'} — ${o.chargedWeightKg || 1} KG @ ₹${o.shippingRatePerKg || 40}/kg)</td><td class="p-2 text-right font-bold text-slate-900">₹${Number(o.shippingCharge).toLocaleString('en-IN')}</td></tr>` : ''}
                     </tbody>
                 </table>
                 <div class="text-right text-sm font-black text-brand-primary">Grand Total: ₹${o.total.toLocaleString('en-IN')}</div>
@@ -2223,9 +2555,9 @@
             setTimeout(() => toast.remove(), 3000);
         }
 
-        // 13. INITIALIZE APP
-        window.onload = function () {
-            loadInitialState();
+        // 15. INITIALIZE APP
+        window.onload = async function () {
+            await loadInitialStateAsync();
             syncSettingsInputs();
             applyGstUiState();
             renderHeroBanners();
@@ -2234,6 +2566,7 @@
             renderCategories();
             renderProducts();
             renderAdminProducts();
+            renderAdminShippingRates();
             renderAdminBanners();
             renderAdminOrders();
             updateCartUI();
